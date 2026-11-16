@@ -60,7 +60,7 @@ export function GamePlayer({ game }: { game: ArcadeGame }) {
   }
 
   return <section className={styles.machine} aria-label={`${game.title} player`}>
-    <div className={styles.rail}><span><i /> {playing ? "NOW PLAYING" : game.embedUrl ? "READY PLAYER ONE" : "IN THE SHOWCASE"}</span><span>GOOSE GAMES</span></div>
+    <div className={styles.rail}><span><i /> {playing ? "NOW PLAYING" : game.playUrl ? "READY PLAYER ONE" : "IN THE SHOWCASE"}</span><span>GOOSE GAMES</span></div>
     <div className={styles.screen} ref={screen}>
       <div className={styles.viewport}>
         {playing && game.embedUrl ? <>
@@ -69,7 +69,7 @@ export function GamePlayer({ game }: { game: ArcadeGame }) {
           {failed && <div className={styles.failure} role="alert"><p>The game couldn’t load here.</p><a href={game.playUrl ?? game.embedUrl} target="_blank" rel="noreferrer">Open the game in a new tab ↗</a></div>}
         </> : <div className={styles.poster}>
           <Image src={game.screenshots[0]?.src ?? game.cover} alt="" fill sizes="(max-width: 900px) 100vw, 75vw" className={styles.backdrop} priority />
-          <div><p>{game.genre}</p><h2>{game.title}</h2>{game.embedUrl ? <button onClick={start}><span aria-hidden="true">▶</span> Play game</button> : game.video ? <a href="#gameplay-preview">Watch gameplay ↓</a> : <span className={styles.archive}>FROM THE ARCHIVE</span>}<small>{game.embedUrl ? "Loads when you press play." : game.id === "daho" ? "An idea worth keeping." : "Take a look inside the game."}</small></div>
+          <div><p>{game.genre}</p><h2>{game.title}</h2>{game.embedUrl ? <button onClick={start}><span aria-hidden="true">▶</span> Play game</button> : game.playUrl ? <a href={game.playUrl} target="_blank" rel="noreferrer">Play game ↗</a> : game.video ? <a href="#gameplay-preview">Watch gameplay ↓</a> : <span className={styles.archive}>FROM THE ARCHIVE</span>}<small>{game.embedUrl ? "Loads when you press play." : game.playUrl ? "Opens in a new tab." : game.id === "daho" ? "An idea worth keeping." : "Take a look inside the game."}</small></div>
         </div>}
       </div>
       <div className={styles.controls}><span>{playing ? game.title : "PICK A GAME. MAKE A LITTLE TIME."}</span><div>{playing && <button onClick={stop}>Stop game</button>}<button onClick={toggleFullscreen}>{fullscreen ? "Exit fullscreen ↙" : "Fullscreen ↗"}</button></div></div>
