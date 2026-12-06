@@ -42,22 +42,33 @@ export function useGameCatalog(fallback: ArcadeGame[]): ArcadeGame[] {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(catalogUrl, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Game catalog unavailable");
-        return (await response.json()) as CatalogResponse;
-      })
-      .then((payload) => {
-        // An empty array is meaningful: every game may have been unpublished.
-        // Only fall back when the catalog response itself is unavailable/malformed.
-        if (Array.isArray(payload.games)) {
-          setGames((payload.games as ArcadeGame[]).map(normalizeGame));
-        }
-      })
-      // The baked-in catalog keeps the arcade usable during a transient API outage.
-      .catch(() => undefined);
+    fetchGameCatalog(controller.signal).then((catalog) => {
+      if (catalog) setGames(catalog);
+    }).catch(() => undefined);
     return () => controller.abort();
   }, [fallback]);
 
   return games;
+}
+
+async function fetchGameCatalog(signal: AbortSignal): Promise<ArcadeGame[] | null> {
+  const response = await fetch(catalogUrl, { signal });
+  if (!response.ok) throw new Error("Game catalog unavailable");
+  const payload = await response.json() as CatalogResponse;
+  // An empty catalog is valid. Use the static fallback only when the API is unavailable or malformed.
+  return Array.isArray(payload.games) ? (payload.games as ArcadeGame[]).map(normalizeGame) : null;
+}
+
+// Static detail pages can still show videos added through the live catalog.
+export function useGameVideo(game: ArcadeGame, enabled: boolean): ArcadeGame["video"] {
+  const [entry, setEntry] = useState<ArcadeGame>();
+  useEffect(() => {
+    const controller = new AbortController();
+    if (!enabled) return;
+    fetchGameCatalog(controller.signal).then((catalog) => {
+      if (!controller.signal.aborted) setEntry(catalog?.find((item) => item.id === game.id));
+    }).catch(() => undefined);
+    return () => controller.abort();
+  }, [game.id, enabled]);
+  return entry?.id === game.id ? entry.video : game.video;
 }

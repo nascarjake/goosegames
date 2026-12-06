@@ -33,7 +33,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
       </header>
       <div className={styles.gameLayout}>
         <div className={styles.primary}>
-          <GamePlayer game={game} />
+          <GamePlayer game={game} refreshVideo />
           <section className={styles.about} aria-labelledby="about-game"><p className="eyebrow">THE GAME</p><h2 id="about-game">{game.tagline}</h2><GameDescription description={game.description} className={styles.featureList} />
             {game.embedUrl && game.controlsHint && <p className={styles.controlNote}>{game.controlsHint}</p>}
           </section>
