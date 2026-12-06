@@ -26,8 +26,42 @@ const shots = (id: string, captions: string[]) =>
   }));
 
 // Launch only user-supplied public URLs. Covers are promotional illustrations;
-// screenshots are authentic captures. DAHO's artwork is conceptual.
+// screenshots are authentic captures.
 export const arcadeGames: ArcadeGame[] = [
+  {
+    id: "im-tired",
+    title: "I'm Tired",
+    genre: "Physics sandbox",
+    cover: "/arcade/im-tired-spawn-cover.webp",
+    tagline: "One push. How far can you roll?",
+    description: "You’re an empty rubber tire at the top of a mountain. Give it one push and see how far the terrain takes you.",
+    playUrl: "https://www.spawn.co/@theflying314/i-m-tired",
+    screenshots: [],
+    video: {"type": "mp4", "src": "/arcade/videos/im-tired.mp4", "externalUrl": "/arcade/videos/im-tired.mp4"},
+  },
+  {
+    id: "daho",
+    title: "Daho",
+    genre: "Strategy board game",
+    cover: "/arcade/daho-spawn-cover.webp",
+    tagline: "Place a tile. Start a chain reaction.",
+    description: "Place a numbered tile beside your rival’s. Lower adjacent tiles flip to your side and can capture others in turn.",
+    playUrl: "https://www.spawn.co/@theflying314/daho",
+    screenshots: [],
+    video: {"type": "mp4", "src": "/arcade/videos/daho.mp4", "externalUrl": "/arcade/videos/daho.mp4"},
+    caseStudy: "https://jakedoesdev.com/universe/#daho",
+  },
+  {
+    id: "bridge-builder",
+    title: "Bridge Builder",
+    genre: "Engineering sandbox",
+    cover: "/arcade/bridge-builder-spawn-cover.webp",
+    tagline: "Build it, test it, fix what snaps.",
+    description: "Draw a toy bridge and send a truck across it. See exactly what broke, change the design, and try again.",
+    playUrl: "https://www.spawn.co/@theflying314/bridge-builder",
+    screenshots: [],
+    video: {"type": "mp4", "src": "/arcade/videos/bridge-builder.mp4", "externalUrl": "/arcade/videos/bridge-builder.mp4"},
+  },
   {
     id: "land-ho",
     title: "Land Ho!",
@@ -156,17 +190,6 @@ export const arcadeGames: ArcadeGame[] = [
     embedUrl: "https://tyedye.jakedoesdev.com",
     controlsHint: "Mouse or touch controls.",
     screenshots: [],
-  },
-  {
-    id: "daho",
-    title: "DAHO",
-    genre: "Strategy puzzle",
-    cover: cover("daho"),
-    tagline: "A little thought goes a long way.",
-    description:
-      "A board-game-inspired number puzzle with challenge modes and custom-written AI. Original Android prototype, rebuilt with Ionic and Angular.",
-    screenshots: [],
-    caseStudy: "https://jakedoesdev.com/universe/#daho",
   },
   {
     id: "rack-ruin",
