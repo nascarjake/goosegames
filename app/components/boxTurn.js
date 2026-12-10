@@ -56,6 +56,8 @@ function bindBoxTurn(scene, box, describe) {
     set(drag.origin + Math.sign(dx) * Math.min(range, Math.abs(dx) / travel * range));
   }
   function end(e) {
+    // Touch starts captured by the art; moving capture to the scene isn't a canceled drag.
+    if (e.type === 'lostpointercapture' && e.target !== scene) return;
     if (!drag || drag.id !== e.pointerId) return;
     const { active, origin, distance, plus, minus } = drag;
     drag = null;
