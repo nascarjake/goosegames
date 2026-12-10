@@ -295,7 +295,11 @@ const baseGames: ArcadeGame[] = [
   },
 ];
 
-export const arcadeGames = [...baseGames, ...arcadeEntries, ...catalogExtras as ArcadeGame[]].map(withBoxArt);
+// First-paint fallback; successful catalog reads always use the live portal order.
+const initialOrder = ["core-breach", "reversi-retreat", "spawn-garage"];
+const initialRank = (id: string) => initialOrder.includes(id) ? initialOrder.indexOf(id) : initialOrder.length;
+export const arcadeGames = [...baseGames, ...arcadeEntries, ...catalogExtras as ArcadeGame[]]
+  .sort((a, b) => initialRank(a.id) - initialRank(b.id)).map(withBoxArt);
 
 const staticGameIds = new Set(arcadeGames.map(game => game.id));
 export function gamePageHref(id: string): string {

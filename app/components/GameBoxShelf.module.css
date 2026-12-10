@@ -50,3 +50,17 @@
 .inlineControls{display:grid;justify-items:center}
 .inlineControls button{font:inherit;font-weight:800;cursor:pointer;padding:9px 13px;background:#222d40;border:1px solid #8494aa;border-radius:7px;color:#f9fafc}
 .inlineControls button:focus-visible{outline:2px solid #ffe365;outline-offset:3px}
+
+/* The floating preview never changes the grid or intercepts a cover click. */
+.shelfTools{display:flex;justify-content:flex-end;margin:0 0 13px}
+.shelfTools label{display:flex;align-items:center;gap:9px;color:#aebace;font-size:.82rem}
+.shelfTools select{font:inherit;font-weight:650;color:#f2f5fa;background:#1b2534;border:1px solid #5d6a7f;border-radius:7px;padding:7px 10px}
+.shelfTools select:focus-visible{outline:2px solid #f7df4e;outline-offset:3px}
+.hoverPreview{position:fixed;z-index:1500;pointer-events:none;box-sizing:border-box;max-height:360px;overflow:hidden;border:1px solid #6f849b;border-top:2px solid #f7df4e;border-radius:10px;background:#121b2a;color:#f9fafc;box-shadow:0 12px 44px #000b;font-family:system-ui,sans-serif}
+.hoverMedia{position:relative;aspect-ratio:16/9;background:#0b101a;overflow:hidden}
+.hoverMedia video,.hoverStill{display:block;width:100%;height:100%;object-fit:cover}
+.hoverCopy{padding:12px 15px 15px}
+.hoverCopy span{font-size:.7rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#f7df4e}
+.hoverCopy h3,.hoverCopy p{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:2}
+.hoverCopy h3{margin:3px 0 5px;font-size:1.14rem;line-height:1.2}
+.hoverCopy p{margin:0;color:#bdc9db;font-size:.83rem;line-height:1.4;-webkit-line-clamp:3}

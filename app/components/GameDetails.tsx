@@ -30,9 +30,11 @@ export function GameDetails({ gameId }: { gameId: string | null }) {
     <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/#collection">← All games</Link><span>/</span><span>{game.title}</span></nav>
     <header className={styles.heading}><div><p className="eyebrow">GOOSE GAMES / {game.genre}</p><h1>{game.title}</h1><p>{game.tagline}</p></div></header>
     <div className={styles.showcase}>
-      <div className={styles.mainPlayer}>
-        {play ? <a className={styles.bigPlay} href={play} target="_blank" rel="noopener noreferrer" aria-label={`Play ${game.title} in a new tab`}><span aria-hidden="true">▶</span><span>Play game<small>OPENS IN A NEW TAB</small></span><span aria-hidden="true">↗</span></a>
+      <div className={styles.launchArea}>
+        {play ? <a className={styles.bigPlay} href={play} target="_blank" rel="noopener noreferrer" aria-label={`Play ${game.title} in a new tab`}><span className={styles.playGlyph} aria-hidden="true">▶</span><span>Play Now<small>OPENS IN A NEW TAB</small></span><span className={styles.launchArrow} aria-hidden="true">↗</span></a>
           : <p className={styles.previewOnly}>Preview only · No public playable build is available.</p>}
+      </div>
+      <div className={styles.mainPlayer}>
         <GamePlayer key={game.id} game={game} previewOnly />
       </div>
       <aside className={styles.gameCard + " " + styles.boxAside} aria-label="Game box">

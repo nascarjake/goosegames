@@ -15,12 +15,14 @@
 
 .about .featureList{max-width:760px;margin:24px 0 0}.about .featureList h3{font:700 17px/1.4 var(--mono);letter-spacing:.04em;margin:0 0 10px;color:#253c56}.about .featureList ul{margin:0;padding-left:22px;display:grid;gap:8px}.about .featureList li{font-size:15px;line-height:1.65;color:#445366;padding-left:3px}
 
-/* Detail page: the launch and the automatic preview lead, the box stays in-page. */
-.showcase{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);grid-template-areas:"media box" "details box";gap:22px 28px;align-items:start}
-.mainPlayer{grid-area:media;min-width:0}.boxAside{grid-area:box;min-width:0}.detailDescription{grid-area:details;min-width:0}
-.bigPlay{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,2.4vw,25px);width:100%;min-height:84px;margin:0 0 14px;padding:9px clamp(16px,3vw,32px);background:#ffe365;color:#13253b;border:2px solid #ac8b39;border-bottom-width:5px;border-radius:10px;box-shadow:0 5px 0 #5e491a;font:900 clamp(30px,5vw,54px)/.95 Impact,"Arial Narrow",sans-serif;text-transform:uppercase;text-decoration:none}
-.bigPlay:hover{background:#fff1a4}.bigPlay:focus-visible{outline:3px solid #244f9e;outline-offset:3px}.bigPlay small{display:block;margin-top:7px;font:700 10px/1.2 var(--mono);letter-spacing:.1em}
-.previewOnly{margin:0 0 12px;padding:12px 14px;border-radius:6px;background:#e8deca;color:#384659;font-weight:700}
+/* On desktop the launch rail sits beside the trailer; on mobile Play comes first. */
+.showcase{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);grid-template-areas:"media rail" "media box" "details box";grid-template-rows:auto 1fr auto;gap:18px 28px;align-items:start}
+.launchArea{grid-area:rail;min-width:0}.mainPlayer{grid-area:media;min-width:0}.boxAside{grid-area:box;min-width:0}.detailDescription{grid-area:details;min-width:0}
+.bigPlay{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;min-height:97px;padding:12px;background:#1744b9;color:#fff;border:2px solid #102b7d;border-bottom-width:5px;border-radius:10px;box-shadow:0 4px 0 #172658,0 8px 18px #13253b38;font:900 clamp(30px,3.35vw,44px)/.95 Impact,"Arial Narrow",sans-serif;text-transform:uppercase;text-decoration:none}
+.bigPlay:hover{background:#103695}.bigPlay:focus-visible{outline:3px solid #14275b;outline-offset:4px}.bigPlay small{display:block;margin-top:7px;font:700 9px/1.2 var(--mono);letter-spacing:.06em;color:#e9efff}
+.playGlyph{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:700 16px/1 system-ui;background:#fff;color:#142f9a}
+.launchArrow{align-self:start;font:800 17px/1 system-ui;color:#e9efff}
+.previewOnly{margin:0;padding:12px 14px;border-radius:6px;background:#e8deca;color:#384659;font-weight:700}
 .boxAside .cardBody{padding:8px 9px 0}.boxAside .cardBody dl{margin:0}
 .detailDescription .about{padding-top:18px}
-@media(max-width:850px){.showcase{grid-template-columns:minmax(0,1fr);grid-template-areas:"media" "box" "details";gap:20px}.boxAside{display:block;width:min(100%,430px);justify-self:center}.bigPlay{min-height:74px}.boxAside .cardBody{padding-bottom:2px}}
+@media(max-width:850px){.showcase{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"rail" "media" "box" "details";gap:18px}.boxAside{display:block;width:min(100%,430px);justify-self:center}.bigPlay{min-height:80px;gap:14px;font-size:38px}.boxAside .cardBody{padding-bottom:2px}}
