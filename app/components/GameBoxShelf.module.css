@@ -27,7 +27,6 @@
 .footer a{background:#f7df4e;color:#18190f;text-decoration:none}
 .scene{perspective:1000px;padding:20px 12px}
 .case{position:relative;width:100%;height:clamp(205px,48dvh,320px);transform-style:preserve-3d;transform:rotateY(-9deg);transition:transform .42s cubic-bezier(.22,.75,.25,1)}
-.case[data-back=true]{transform:rotateY(171deg)}
 .front,.back{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;border:1px solid #586980;border-radius:0 10px 10px 0;box-shadow:0 9px 24px #0007}
 .boxSpine{position:absolute;inset:0 auto 0 0;width:26px;box-sizing:border-box;transform:translateX(-50%) rotateY(-90deg) rotateZ(180deg);font-size:12px}
 .front{transform:translateZ(13px)}
@@ -40,7 +39,6 @@
 
 .shelfSpine{position:relative;transform:none;min-width:0;min-height:0;padding-inline:2px}
 .case{height:min(58dvh,490px);width:min(100%,calc(min(58dvh,490px)*.74));transform:rotateY(17deg)}
-.case[data-back=true]{transform:rotateY(163deg)}
 .front{transform:translateZ(17px)}
 .back{transform:rotateY(180deg) translateZ(17px)}
 .boxSpine{width:34px;transform:translateX(-50%) rotateY(-90deg)}
@@ -49,3 +47,14 @@
 
 .back:has(.backArt){overflow:hidden}
 .back:has(.backArt) > :not(.backArt){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.scene{display:grid;place-items:center;perspective:1000px;padding:18px 12px 14px;touch-action:pan-y;user-select:none}
+.case{--box-depth:28px;--box-height:min(48dvh,410px);width:min(100%,calc(var(--box-height)*var(--box-ratio, .6667)));height:auto;aspect-ratio:var(--box-ratio, .6667);transform:rotateY(var(--box-turn, 14deg));cursor:grab}
+.case[data-grabbing]{transition:none;cursor:grabbing}
+.case::after{content:"";position:absolute;inset:0 0 0 auto;width:var(--box-depth);transform:translateX(50%) rotateY(90deg);background:linear-gradient(90deg,#202839,#313e51,#202839);box-shadow:inset 0 0 0 1px #586980}
+.front,.back{border-color:#586980}
+.front{transform:translateZ(calc(var(--box-depth)/2))}
+.back{transform:rotateY(180deg) translateZ(calc(var(--box-depth)/2))}
+.boxSpine{width:var(--box-depth)}
+.case img{user-select:none;-webkit-user-drag:none}
+.dragHint{margin:0 0 14px;text-align:center;font-size:.8rem;color:#b8c2d3}

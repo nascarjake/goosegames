@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ArcadeGame } from "../data/arcade";
+import { bindBoxTurn } from "./boxTurn";
 import styles from "./GameBoxShelf.module.css";
 
 const gameHref = (game: ArcadeGame) => game.id === "orbital-smash" && game.playUrl ? game.playUrl : `/play/?game=${encodeURIComponent(game.id)}`;
@@ -29,6 +30,9 @@ export function GameBoxShelf({ games, selectedId }: { games: ArcadeGame[]; selec
   const [pickedId, setPickedId] = useState<string>();
   const [back, setBack] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const boxView = useRef<HTMLDivElement>(null);
+  const turn = useRef<ReturnType<typeof bindBoxTurn> | null>(null);
   const heading = useId();
   const box = useId();
   const picked = games.find(game => game.id === pickedId);
@@ -37,6 +41,13 @@ export function GameBoxShelf({ games, selectedId }: { games: ArcadeGame[]; selec
     if (picked && !dialog.current?.open) dialog.current?.showModal();
     if (!picked && dialog.current?.open) dialog.current.close();
   }, [picked]);
+
+  useEffect(() => {
+    if (!pickedId || !scene.current || !boxView.current) return;
+    const view = bindBoxTurn(scene.current, boxView.current, setBack);
+    turn.current = view;
+    return () => { view.destroy(); turn.current = null; };
+  }, [pickedId]);
 
   return <>
     <ul className={styles.grid}>
@@ -62,11 +73,11 @@ export function GameBoxShelf({ games, selectedId }: { games: ArcadeGame[]; selec
           <h2 id={heading}>{picked.title}</h2>
           <button type="button" autoFocus onClick={() => dialog.current?.close()}>Close</button>
         </header>
-        <div className={styles.scene}>
-          <div id={box} className={styles.case} data-back={back}>
-            <div className={styles.front} aria-hidden={back}><Cover key={picked.cover} game={picked} eager sizes="(max-width: 600px) 90vw, 500px" /></div>
+        <div className={styles.scene} ref={scene}>
+          <div id={box} className={styles.case} ref={boxView}>
+            <div className={styles.front} data-box-front aria-hidden={back}><Cover key={picked.boxArt?.front || picked.cover} game={{...picked, cover: picked.boxArt?.front || picked.cover}} eager sizes="(max-width: 600px) 90vw, 500px" /></div>
             <span className={styles.boxSpine} aria-hidden="true">{picked.title}<Panel key={picked.boxArt?.spine} src={picked.boxArt?.spine} className={styles.spineArt} /></span>
-            <div className={styles.back} aria-hidden={!back}>
+            <div className={styles.back} data-box-back aria-hidden={!back}>
               <span>{picked.genre} · {status(picked)}</span>
               <h3>{picked.title}</h3>
               {picked.tagline && <strong>{picked.tagline}</strong>}
@@ -75,8 +86,9 @@ export function GameBoxShelf({ games, selectedId }: { games: ArcadeGame[]; selec
             </div>
           </div>
         </div>
+        <p className={styles.dragHint}>Drag the box to turn it over</p>
         <footer className={styles.footer}>
-          <button type="button" aria-controls={box} aria-pressed={back} onClick={() => setBack(!back)}>{back ? "Show front cover" : "Show back cover"}</button>
+          <button type="button" aria-controls={box} aria-pressed={back} onClick={() => turn.current?.flip()}>{back ? "Show front cover" : "Show back cover"}</button>
           <Link href={gameHref(picked)}>{picked.playUrl ? "Play game ↗" : "View game ↗"}</Link>
         </footer>
       </>}
