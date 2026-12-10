@@ -1,0 +1,71 @@
+[
+  {
+    "id": "butter-up",
+    "title": "Butter Up!",
+    "genre": "Cooking sim",
+    "cover": "https://goosegames.dev/arcade/box-art/butter-up-front.webp",
+    "tagline": "Cook fast. Serve faster.",
+    "description": "Run a bustling market food stall, starting with a pan of buttery shrimp. Take orders, juggle cooking stations, and keep the line moving. Reinvest your earnings in recipes and equipment, build your own menu, and practice any dish with Rosa before serving it to customers.",
+    "screenshots": [],
+    "playUrl": "https://www.spawn.co/@theflying314/butter-up/play",
+    "video": {
+      "type": "mp4",
+      "src": "https://spawnfile.io/dev/magic-assets/v5/values/0dcc80c97f0d4cb60631430fbd24c4de6038f778e7ac782d554efe2d8cf3eecc.mp4",
+      "externalUrl": "https://spawnfile.io/dev/magic-assets/v5/values/0dcc80c97f0d4cb60631430fbd24c4de6038f778e7ac782d554efe2d8cf3eecc.mp4"
+    }
+  },
+  {
+    "id": "dance-dance-spawn",
+    "title": "Dance Dance Spawn",
+    "genre": "Creative rhythm",
+    "cover": "https://goosegames.dev/arcade/box-art/dance-dance-spawn-front.webp",
+    "tagline": "Dream a song. Play its beat.",
+    "description": "Generate songs and music videos, then play their rhythm charts in Dance Dance Spawn. Explore a shared library of community creations, chase each song’s leaderboard, and import compatible osu!mania charts.",
+    "screenshots": [],
+    "playUrl": "https://www.spawn.co/@theflying314/dance-dance-spawn",
+    "video": {
+      "type": "mp4",
+      "src": "https://spawnfile.io/dev/magic-assets/v5/values/dca1c0f28ba9bd8106cd47e7b199d8ce10a6538eb60210755dbf13289ed44bec.mp4",
+      "externalUrl": "https://spawnfile.io/dev/magic-assets/v5/values/dca1c0f28ba9bd8106cd47e7b199d8ce10a6538eb60210755dbf13289ed44bec.mp4"
+    }
+  },
+  {
+    "id": "go-garden",
+    "title": "Go Garden",
+    "genre": "Cozy Go strategy",
+    "cover": "https://goosegames.dev/arcade/box-art/go-garden-front.webp",
+    "tagline": "Ancient strategy. A quiet garden.",
+    "description": "Play Go in a Japanese garden, with friendly bots, Hoshi’s lessons and coaching, and ranked matches with friends. Learn the game, practice your reading, and find your next thoughtful move.",
+    "screenshots": [],
+    "playUrl": "https://go.goosegames.dev",
+    "video": {
+      "type": "mp4",
+      "src": "https://spawnfile.io/dev/magic-assets/v5/values/93446d1371e9565bcc71205ff513933aeea4d9bcb8d21f8b7c336b70d683f723.mp4",
+      "externalUrl": "https://spawnfile.io/dev/magic-assets/v5/values/93446d1371e9565bcc71205ff513933aeea4d9bcb8d21f8b7c336b70d683f723.mp4"
+    }
+  },
+  {
+    "id": "crazy-delivery",
+    "title": "Crazy Delivery",
+    "genre": "Arcade driving",
+    "cover": "https://jakedoesdev.com/api/games/media/games/crazy-delivery/Crazy-Delivery-Cover.png",
+    "tagline": "Your city. Their cravings.",
+    "description": "Hop into the driver’s seat for a full day of food deliveries in Harbour Hills. Pick up orders, find your way through traffic, and get every meal to its hungry customer before time runs out.\n\nCourier car adapted from Medium sized sedan by MaG80, CC BY 4.0: https://sketchfab.com/3d-models/medium-sized-sedan-cb8fdecbc30d4618a6109d1de0e30a9e (https://creativecommons.org/licenses/by/4.0/).\n\nFeatures:\n- Drift, boost, and weave through a neighborhood of shops, hills, and shortcuts.\n- Manage up to three delivery orders with an in-game phone and route map.\n- Meet local characters and discover the story behind your first shift.\n- Deal with traffic and vehicle damage, then stop by the repair bay.\n- Switch camera views or practice your driving on the handling course.",
+    "screenshots": [],
+    "playUrl": "https://crazy-delivery.nascarjake.workers.dev/",
+    "embedUrl": "https://crazy-delivery.nascarjake.workers.dev/",
+    "controlsHint": "Keyboard or gamepad recommended. WASD or arrow keys drive; Space drifts and Shift boosts."
+  },
+  {
+    "id": "parking",
+    "title": "Ultra Tedious Parking Simulator",
+    "genre": "Absurd parking challenges",
+    "cover": "https://jakedoesdev.com/api/games/media/games/parking/Parking-Cover-Menu-WordArt.png",
+    "tagline": "Perfect parking. Ridiculous places.",
+    "description": "Take a very serious parking test in some deeply unreasonable places. Squeeze through furniture and grocery stores, time your approach past falling trees, and line up on a dock while a shark tears it apart behind you. Every stop is a driving puzzle: judge the gap, control the car, and get every last millimetre inside the bay.\n\nFeatures:\n- 81 challenges across shops, forests, docks, elevated roads, and other unlikely parking places.\n- 12 drivable vehicles with different sizes, turning circles, and handling.\n- Back-in parking, trailer challenges, and tight autocross courses around concrete barriers.\n- Route playlists that combine your best try per map into an average score and an F-to-S letter grade.\n- Three mini-games: Parking Lot Scramble against AI drivers, One Bay Every Car, and Shrinking Space with 15 cm reductions and sudden-death rules.\n- Cockpit and third-person views, Normal and Style handling, plus keyboard, controller, and touch controls.",
+    "screenshots": [],
+    "playUrl": "https://parking-game.nascarjake.workers.dev/",
+    "embedUrl": "https://parking-game.nascarjake.workers.dev/",
+    "controlsHint": "WASD / arrows to drive; Space to brake; Enter to inspect parking; C to change camera. Controller and touch controls are available. First load downloads about 258 MiB."
+  }
+]

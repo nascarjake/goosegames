@@ -1,4 +1,5 @@
 import { arcadeEntries, withBoxArt } from "./box-art";
+import catalogExtras from "./catalog-extras.json";
 
 export type ArcadeGame = {
   id: string;
@@ -294,7 +295,12 @@ const baseGames: ArcadeGame[] = [
   },
 ];
 
-export const arcadeGames = [...baseGames, ...arcadeEntries].map(withBoxArt);
+export const arcadeGames = [...baseGames, ...arcadeEntries, ...catalogExtras as ArcadeGame[]].map(withBoxArt);
+
+const staticGameIds = new Set(arcadeGames.map(game => game.id));
+export function gamePageHref(id: string): string {
+  return staticGameIds.has(id) ? `/games/${encodeURIComponent(id)}/` : `/play/?game=${encodeURIComponent(id)}`;
+}
 
 export const studioCartridge: ArcadeGame = {
   id: "goose",

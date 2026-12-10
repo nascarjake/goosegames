@@ -12,19 +12,6 @@
 .art img{object-fit:contain}
 .fallback{padding:12px;text-align:center;font-weight:800;color:#c7d4eb}
 .shelfSpine,.boxSpine{writing-mode:vertical-rl;transform:rotate(180deg);background:linear-gradient(90deg,#29374c,#101622);border-left:1px solid #515b6a;color:#e2ebfc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:10px;letter-spacing:.06em;font-weight:800;padding:8px 3px}
-.label{display:grid;gap:3px;padding:10px 12px}
-.label span,.quick span{font-size:.75rem;color:#b8c2d3}
-.label strong{line-height:1.2;overflow-wrap:anywhere}
-.quick{padding:3px 12px 10px}
-.quick a,.footer a{color:#f7df4e;font-weight:800}
-.quick a{display:inline-flex;align-items:center;min-height:34px}
-.dialog{width:min(94vw,560px);max-height:90dvh;margin:auto;padding:19px;box-sizing:border-box;color:#f9fafc;border:1px solid #52617a;border-radius:17px;background:#171e2b}
-.dialog::backdrop{background:#080c15db}
-.header,.footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.header h2{margin:0;overflow-wrap:anywhere}
-.footer{flex-wrap:wrap}
-.header button,.footer button,.footer a{font:inherit;font-weight:700;cursor:pointer;padding:8px 12px;background:#222d40;border:1px solid #4e5c71;border-radius:8px;color:#f9fafc}
-.footer a{background:#f7df4e;color:#18190f;text-decoration:none}
 .scene{perspective:1000px;padding:20px 12px}
 .case{position:relative;width:100%;height:clamp(205px,48dvh,320px);transform-style:preserve-3d;transform:rotateY(-9deg);transition:transform .42s cubic-bezier(.22,.75,.25,1)}
 .front,.back{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;border:1px solid #586980;border-radius:0 10px 10px 0;box-shadow:0 9px 24px #0007}
@@ -58,3 +45,8 @@
 .boxSpine{width:var(--box-depth)}
 .case img{user-select:none;-webkit-user-drag:none}
 .dragHint{margin:0 0 14px;text-align:center;font-size:.8rem;color:#b8c2d3}
+.inlineViewer .case{--box-height:min(45dvh,355px)}
+.inlineViewer .scene{padding-block:14px 12px}
+.inlineControls{display:grid;justify-items:center}
+.inlineControls button{font:inherit;font-weight:800;cursor:pointer;padding:9px 13px;background:#222d40;border:1px solid #8494aa;border-radius:7px;color:#f9fafc}
+.inlineControls button:focus-visible{outline:2px solid #ffe365;outline-offset:3px}

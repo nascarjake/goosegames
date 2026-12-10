@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { GameDetails } from "../components/GameDetails";
+import { GameDetailsFromQuery } from "../components/GameDetails";
 
 export default function PlayPage() {
-  return <Suspense fallback={null}><GameDetails /></Suspense>;
+  return <Suspense fallback={null}><GameDetailsFromQuery /></Suspense>;
 }

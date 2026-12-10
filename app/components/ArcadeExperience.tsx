@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { arcadeGames, studioCartridge } from "../data/arcade";
+import { gamePageHref, arcadeGames, studioCartridge } from "../data/arcade";
 import { useGameCatalog } from "../lib/game-catalog";
 import { Icon } from "./WorkbenchIcons";
 import { WorkbenchShell, WorkspaceToolbar } from "./WorkbenchShell";
@@ -243,9 +243,9 @@ export function ArcadeExperience() {
                 {activeIndex !== 0 ? (
                   <Link
                     className={styles.playLink}
-                    href={cartridge.id === "orbital-smash" && cartridge.playUrl ? cartridge.playUrl : `/play/?game=${encodeURIComponent(cartridge.id)}`}
+                    href={gamePageHref(cartridge.id)}
                   >
-                    {cartridge.playUrl ? "PLAY GAME" : "VIEW GAME"}{" "}
+                    VIEW GAME{" "}
                     <Icon name="external" size={18} />
                   </Link>
                 ) : (
@@ -358,9 +358,6 @@ export function ArcadeExperience() {
           <span>{games.length} games / made with curiosity</span>
         </div>
         <GameBoxShelf games={games} selectedId={cartridge.id} />
-        <p className={styles.libraryNote}>
-          Pick up a box to see its front, spine, and back. Playable games still have a quick Play link.
-        </p>
       </section>
     </WorkbenchShell>
   );

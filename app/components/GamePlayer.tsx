@@ -17,7 +17,7 @@ function youtubeAutoplay(src: string) {
   return url.href;
 }
 
-export function GamePlayer({ game, refreshVideo = false }: { game: ArcadeGame; refreshVideo?: boolean }) {
+export function GamePlayer({ game, refreshVideo = false, previewOnly = false }: { game: ArcadeGame; refreshVideo?: boolean; previewOnly?: boolean }) {
   const video = useGameVideo(game, refreshVideo);
   const [failedVideo, setFailedVideo] = useState<string>();
   const [playing, setPlaying] = useState(false);
@@ -42,7 +42,7 @@ export function GamePlayer({ game, refreshVideo = false }: { game: ArcadeGame; r
   }, [loading]);
   useEffect(() => {
     const context = (document as ModelDocument).modelContext;
-    if (!game.embedUrl || !context?.registerTool) return;
+    if (previewOnly || !game.embedUrl || !context?.registerTool) return;
     const lifecycle = new AbortController();
     try {
       void Promise.resolve(context.registerTool({
@@ -60,7 +60,7 @@ export function GamePlayer({ game, refreshVideo = false }: { game: ArcadeGame; r
       }, { signal: lifecycle.signal })).catch(() => {});
     } catch { /* Standard browsers can use the visible controls. */ }
     return () => lifecycle.abort();
-  }, [game.id, game.title, game.embedUrl]);
+  }, [game.id, game.title, game.embedUrl, previewOnly]);
 
   async function toggleFullscreen() {
     try {
@@ -94,12 +94,12 @@ export function GamePlayer({ game, refreshVideo = false }: { game: ArcadeGame; r
           )
         ) : <div className={styles.poster}>
           <Image src={game.screenshots[0]?.src ?? game.cover} alt="" fill sizes="(max-width: 900px) 100vw, 75vw" className={styles.backdrop} priority />
-          <div><p>{game.genre}</p><h2>{game.title}</h2>{game.embedUrl ? <button onClick={start}><span aria-hidden="true">▶</span> Play game</button> : game.playUrl ? <a href={game.playUrl} target="_blank" rel="noreferrer">Play game ↗</a> : <span className={styles.archive}>FROM THE ARCHIVE</span>}<small>{game.embedUrl ? "Loads when you press play." : game.playUrl ? "Opens in a new tab." : game.id === "daho" ? "An idea worth keeping." : "Take a look inside the game."}</small></div>
+          <div><p>{game.genre}</p><h2>{game.title}</h2>{previewOnly ? <span className={styles.archive}>NO TRAILER YET</span> : game.embedUrl ? <button onClick={start}><span aria-hidden="true">▶</span> Play game</button> : game.playUrl ? <a href={game.playUrl} target="_blank" rel="noreferrer">Play game ↗</a> : <span className={styles.archive}>FROM THE ARCHIVE</span>}<small>{previewOnly ? null : game.embedUrl ? "Loads when you press play." : game.playUrl ? "Opens in a new tab." : game.id === "daho" ? "An idea worth keeping." : "Take a look inside the game."}</small></div>
         </div>}
       </div>
-      <div className={styles.controls}><span>{playing ? game.title : video ? "TRAILER" : "PICK A GAME. MAKE A LITTLE TIME."}</span><div>{playing && <button onClick={stop}>Stop game</button>}{!playing && video && game.embedUrl && <button onClick={start}>Play here</button>}<button onClick={toggleFullscreen}>{fullscreen ? "Exit fullscreen ↙" : "Fullscreen ↗"}</button></div></div>
+      <div className={styles.controls}><span>{playing ? game.title : video ? "TRAILER" : "PICK A GAME. MAKE A LITTLE TIME."}</span><div>{playing && <button onClick={stop}>Stop game</button>}{!previewOnly && !playing && video && game.embedUrl && <button onClick={start}>Play here</button>}<button onClick={toggleFullscreen}>{fullscreen ? "Exit fullscreen ↙" : "Fullscreen ↗"}</button></div></div>
     </div>
-    <div className={styles.footnote}>{game.playUrl ? <><p>Game not loading? <a href={game.playUrl} target="_blank" rel="noreferrer">Play in a new tab ↗</a></p><span>Hosted by the game’s creator</span></> : <p>No public browser build available.</p>}{video && !video.embedNotice && failedVideo !== video.src && <a href={video.externalUrl} target="_blank" rel="noreferrer">Open trailer ↗</a>}</div>
+    <div className={styles.footnote}>{previewOnly ? <p>{video ? "Trailer preview" : "Game artwork"}</p> : game.playUrl ? <><p>Game not loading? <a href={game.playUrl} target="_blank" rel="noreferrer">Play in a new tab ↗</a></p><span>Hosted by the game’s creator</span></> : <p>No public browser build available.</p>}{video && !video.embedNotice && failedVideo !== video.src && <a href={video.externalUrl} target="_blank" rel="noreferrer">Open trailer ↗</a>}</div>
     {notice && <p className={styles.notice} role="status">{notice}</p>}
   </section>;
 }
