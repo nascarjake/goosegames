@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ArcadeGame } from "../data/arcade";
+import { canonicalGames, withBoxArt } from "../data/box-art";
 
 const catalogUrl =
   process.env.NEXT_PUBLIC_GOOSE_GAMES_CATALOG_URL ??
@@ -56,7 +57,7 @@ async function fetchGameCatalog(signal: AbortSignal): Promise<ArcadeGame[] | nul
   if (!response.ok) throw new Error("Game catalog unavailable");
   const payload = await response.json() as CatalogResponse;
   // An empty catalog is valid. Use the static fallback only when the API is unavailable or malformed.
-  return Array.isArray(payload.games) ? (payload.games as ArcadeGame[]).map(normalizeGame) : null;
+  return Array.isArray(payload.games) ? canonicalGames(payload.games as ArcadeGame[]).map(normalizeGame).map(withBoxArt) : null;
 }
 
 // Static detail pages can still show videos added through the live catalog.

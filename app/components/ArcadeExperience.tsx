@@ -7,6 +7,7 @@ import { arcadeGames, studioCartridge } from "../data/arcade";
 import { useGameCatalog } from "../lib/game-catalog";
 import { Icon } from "./WorkbenchIcons";
 import { WorkbenchShell, WorkspaceToolbar } from "./WorkbenchShell";
+import { GameBoxShelf } from "./GameBoxShelf";
 import { ArcadeScreen } from "./ArcadeScreen";
 import { ArcadeMedia, type ArcadeMediaHandle } from "./ArcadeMedia";
 import styles from "./ArcadeExperience.module.css";
@@ -41,10 +42,11 @@ export function ArcadeExperience() {
   const audio = useRef<AudioContext | null>(null);
   const media = useRef<ArcadeMediaHandle>(null);
   const cabinet = useRef<HTMLElement>(null);
-  const cartridge = cartridges[selected];
+  const activeIndex = Math.min(selected, cartridges.length - 1);
+  const cartridge = cartridges[activeIndex];
   const running = remaining > 0;
   const shelfStart = Math.min(
-    Math.floor(selected / 3) * 3,
+    Math.floor(activeIndex / 3) * 3,
     Math.max(0, cartridges.length - 3),
   );
   const visibleCartridges = cartridges.slice(shelfStart, shelfStart + 3);
@@ -91,15 +93,15 @@ export function ArcadeExperience() {
     setInserted(true);
     setHonks((count) => count + 1);
     setAnnouncement(
-      `${cartridge.title} inserted. ${selected === 0 ? "Welcome to the arcade." : "Opening preview."}`,
+      `${cartridge.title} inserted. ${activeIndex === 0 ? "Welcome to the arcade." : "Opening preview."}`,
     );
-    if (selected !== 0) media.current?.open();
+    if (activeIndex !== 0) media.current?.open();
     playSound();
     if (insertTimer.current) clearTimeout(insertTimer.current);
     insertTimer.current = setTimeout(() => setInserted(false), 400);
   }
   function demo() {
-    if (selected !== 0) {
+    if (activeIndex !== 0) {
       media.current?.open();
       return;
     }
@@ -173,10 +175,10 @@ export function ArcadeExperience() {
                   <button
                     key={item.id}
                     className={styles.cartridge}
-                    data-selected={selected === index}
-                    data-inserted={selected === index && inserted}
+                    data-selected={activeIndex === index}
+                    data-inserted={activeIndex === index && inserted}
                     onClick={() => select(index)}
-                    aria-pressed={selected === index}
+                    aria-pressed={activeIndex === index}
                     aria-label={`Select ${item.title}`}
                   >
                     <span className={styles.cartridgeNotch} />
@@ -203,7 +205,7 @@ export function ArcadeExperience() {
                             ? "ARCHIVE"
                             : "PREVIEW"}
                     </span>
-                    {selected === index && (
+                    {activeIndex === index && (
                       <span className={styles.selectedLabel}>SELECTED</span>
                     )}
                     <span className={styles.cartridgeScrew} />
@@ -213,14 +215,14 @@ export function ArcadeExperience() {
             </div>
             <button
               className={`${styles.shelfArrow} ${styles.arrowLeft}`}
-              onClick={() => select(selected - 1)}
+              onClick={() => select(activeIndex - 1)}
               aria-label="Previous cartridge"
             >
               ‹
             </button>
             <button
               className={`${styles.shelfArrow} ${styles.arrowRight}`}
-              onClick={() => select(selected + 1)}
+              onClick={() => select(activeIndex + 1)}
               aria-label="Next cartridge"
             >
               ›
@@ -231,17 +233,17 @@ export function ArcadeExperience() {
               <Screws />
               <div className={styles.nowPlaying}>
                 <p className={styles.nowLabel}>
-                  {selected === 0
+                  {activeIndex === 0
                     ? "NOW PLAYING"
                     : cartridge.genre.toUpperCase()}
                 </p>
                 <h2>{cartridge.title}</h2>
                 <p className={styles.tagline}>{cartridge.tagline}</p>
                 <p className={styles.description}>{cartridge.description}</p>
-                {selected !== 0 ? (
+                {activeIndex !== 0 ? (
                   <Link
                     className={styles.playLink}
-                    href={`/play/?game=${encodeURIComponent(cartridge.id)}`}
+                    href={cartridge.id === "orbital-smash" && cartridge.playUrl ? cartridge.playUrl : `/play/?game=${encodeURIComponent(cartridge.id)}`}
                   >
                     {cartridge.playUrl ? "PLAY GAME" : "VIEW GAME"}{" "}
                     <Icon name="external" size={18} />
@@ -254,7 +256,7 @@ export function ArcadeExperience() {
                     Read the project story <Icon name="arrow" size={15} />
                   </Link>
                 )}
-                {selected !== 0 && !cartridge.playUrl && (
+                {activeIndex !== 0 && !cartridge.playUrl && (
                   <p className={styles.availability}>
                     {cartridge.id === "daho"
                       ? "Archive entry · screenshots to follow."
@@ -264,7 +266,7 @@ export function ArcadeExperience() {
               </div>
               <div className={styles.monitor}>
                 <Screws />
-                {selected === 0 ? (
+                {activeIndex === 0 ? (
                   <div className={styles.monitorGlass}>
                     <ArcadeScreen
                       selected={cartridge.id}
@@ -290,10 +292,10 @@ export function ArcadeExperience() {
               <button
                 className={styles.demoButton}
                 onClick={demo}
-                aria-pressed={selected === 0 ? running : undefined}
+                aria-pressed={activeIndex === 0 ? running : undefined}
               >
                 <span className={styles.silverButton} />
-                {selected === 0
+                {activeIndex === 0
                   ? running
                     ? `STOP · ${remaining}s`
                     : "10 SEC DEMO"
@@ -301,7 +303,7 @@ export function ArcadeExperience() {
               </button>
               <div className={styles.lampBoard}>
                 <div>
-                  <span>{selected === 0 ? "CANVAS" : "MEDIA"}</span>
+                  <span>{activeIndex === 0 ? "CANVAS" : "MEDIA"}</span>
                   <i data-lit="true" />
                   <i data-lit="true" />
                   <i data-lit={running} />
@@ -340,7 +342,7 @@ export function ArcadeExperience() {
       </div>
       <div className={styles.belowCabinet}>
         <span>
-          {String(selected + 1).padStart(2, "0")} / {cartridges.length}{" "}
+          {String(activeIndex + 1).padStart(2, "0")} / {cartridges.length}{" "}
           CARTRIDGES · {games.length} REAL GAMES
         </span>
         <Link href="#collection">
@@ -350,55 +352,14 @@ export function ArcadeExperience() {
       <section id="collection" className={styles.gameLibrary} aria-label="Game library">
         <div className={styles.libraryHeader}>
           <div>
-            <p className="eyebrow">THE CARTRIDGE COLLECTION</p>
-            <h2>Available Games:</h2>
+            <p className="eyebrow">THE GAME BOX COLLECTION</p>
+            <h2>Browse the box shelf</h2>
           </div>
           <span>{games.length} games / made with curiosity</span>
         </div>
-        <div className={styles.libraryGrid}>
-          {games.map((game, index) => (
-            <article key={game.id} data-selected={selected === index + 1}>
-              <Link
-                href={`/play/?game=${encodeURIComponent(game.id)}`}
-                aria-label={`Browse ${game.title}`}
-              >
-                <span className={styles.libraryCover}>
-                  <Image
-                    src={game.cover}
-                    alt={`${game.title} illustrated cartridge cover`}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 620px) 42vw, 18vw"
-                  />
-                </span>
-                <span className={styles.libraryGenre}>{game.genre}</span>
-                <h3>{game.title}</h3>
-              </Link>
-              <div className={styles.libraryLinks}>
-                {game.playUrl ? (
-                  <Link href={`/play/?game=${encodeURIComponent(game.id)}`}>Play game ↗</Link>
-                ) : (
-                  <span>{game.id === "daho" ? "Archive" : "Preview"}</span>
-                )}
-                <span>
-                  {game.screenshots.length
-                    ? `${game.screenshots.length} photos`
-                    : game.video
-                      ? "Video"
-                      : game.embedUrl
-                        ? "Play here"
-                        : game.playUrl
-                          ? "Opens in new tab"
-                          : "Concept cover"}
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
+        <GameBoxShelf games={games} selectedId={cartridge.id} />
         <p className={styles.libraryNote}>
-          Illustrated covers up front. Original gameplay screenshots and videos
-          inside. Browser games load on demand; other entries are previews, not
-          playable releases.
+          Pick up a box to see its front, spine, and back. Playable games still have a quick Play link.
         </p>
       </section>
     </WorkbenchShell>

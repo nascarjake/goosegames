@@ -1,0 +1,3 @@
+# Arcade box art
+The manifest in public/arcade/box-art/index.json maps stable catalog IDs to three WebP faces. Spawn fronts and spines are split at the print fold; the original back is copied from Spawn. The other backs and spines are rendered from the existing public art and copy.
+The Python utilities under scripts/ and scripts/box-art/ are the art preparation tools; production Next.js builds only use the checked-in assets. Run the Spawn extraction/split steps against the owner-approved public game pages, visually verify folds for new titles, and source the current games list from the public catalog before generating replacements. The release SQL is a one-time reviewed data update, separate from the site build.

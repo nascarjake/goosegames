@@ -1,0 +1,212 @@
+{
+  "boxes": {
+    "crazy-delivery": {
+      "back": "crazy-delivery-back.webp",
+      "spine": "crazy-delivery-spine.webp",
+      "front": "crazy-delivery-front.webp",
+      "source": "goosegames"
+    },
+    "demolition-derby": {
+      "back": "demolition-derby-back.webp",
+      "spine": "demolition-derby-spine.webp",
+      "front": "demolition-derby-front.webp",
+      "source": "goosegames"
+    },
+    "parking": {
+      "back": "parking-back.webp",
+      "spine": "parking-spine.webp",
+      "front": "parking-front.webp",
+      "source": "goosegames"
+    },
+    "municipal": {
+      "back": "municipal-back.webp",
+      "spine": "municipal-spine.webp",
+      "front": "municipal-front.webp",
+      "source": "goosegames"
+    },
+    "revo": {
+      "back": "revo-back.webp",
+      "spine": "revo-spine.webp",
+      "front": "revo-front.webp",
+      "source": "goosegames"
+    },
+    "downbeat": {
+      "back": "downbeat-back.webp",
+      "spine": "downbeat-spine.webp",
+      "front": "downbeat-front.webp",
+      "source": "goosegames"
+    },
+    "dye-day": {
+      "back": "dye-day-back.webp",
+      "spine": "dye-day-spine.webp",
+      "front": "dye-day-front.webp",
+      "source": "goosegames"
+    },
+    "rack-ruin": {
+      "back": "rack-ruin-back.webp",
+      "spine": "rack-ruin-spine.webp",
+      "front": "rack-ruin-front.webp",
+      "source": "goosegames"
+    },
+    "pinfall": {
+      "back": "pinfall-back.webp",
+      "spine": "pinfall-spine.webp",
+      "front": "pinfall-front.webp",
+      "source": "goosegames"
+    },
+    "netrunner": {
+      "back": "netrunner-back.webp",
+      "spine": "netrunner-spine.webp",
+      "front": "netrunner-front.webp",
+      "source": "goosegames"
+    },
+    "rift-riot": {
+      "back": "rift-riot-back.webp",
+      "spine": "rift-riot-spine.webp",
+      "front": "rift-riot-front.webp",
+      "source": "goosegames"
+    },
+    "millionaire": {
+      "back": "millionaire-back.webp",
+      "spine": "millionaire-spine.webp",
+      "front": "millionaire-front.webp",
+      "source": "goosegames"
+    },
+    "fortune-quest": {
+      "back": "fortune-quest-back.webp",
+      "spine": "fortune-quest-spine.webp",
+      "front": "fortune-quest-front.webp",
+      "source": "goosegames"
+    },
+    "im-tired": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/i-m-tired",
+      "front": "im-tired-front.webp",
+      "spine": "im-tired-spine.webp",
+      "back": "im-tired-back.webp"
+    },
+    "daho": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/daho",
+      "front": "daho-front.webp",
+      "spine": "daho-spine.webp",
+      "back": "daho-back.webp"
+    },
+    "bridge-builder": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/bridge-builder",
+      "front": "bridge-builder-front.webp",
+      "spine": "bridge-builder-spine.webp",
+      "back": "bridge-builder-back.webp"
+    },
+    "land-ho": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/land-ho",
+      "front": "land-ho-front.webp",
+      "spine": "land-ho-spine.webp",
+      "back": "land-ho-back.webp"
+    },
+    "prime-time-tower": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/prime-time-tower-tv-tycoon",
+      "front": "prime-time-tower-front.webp",
+      "spine": "prime-time-tower-spine.webp",
+      "back": "prime-time-tower-back.webp"
+    },
+    "spawn-flight-simulator": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/spawn-flight-simulator",
+      "front": "spawn-flight-simulator-front.webp",
+      "spine": "spawn-flight-simulator-spine.webp",
+      "back": "spawn-flight-simulator-back.webp"
+    },
+    "butter-up": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/butter-up",
+      "front": "butter-up-front.webp",
+      "spine": "butter-up-spine.webp",
+      "back": "butter-up-back.webp"
+    },
+    "dance-dance-spawn": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/dance-dance-spawn",
+      "front": "dance-dance-spawn-front.webp",
+      "spine": "dance-dance-spawn-spine.webp",
+      "back": "dance-dance-spawn-back.webp"
+    },
+    "go-garden": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/go-garden",
+      "front": "go-garden-front.webp",
+      "spine": "go-garden-spine.webp",
+      "back": "go-garden-back.webp"
+    },
+    "glitter-doll-studio": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/glitter-doll-studio",
+      "front": "glitter-doll-studio-front.webp",
+      "spine": "glitter-doll-studio-spine.webp",
+      "back": "glitter-doll-studio-back.webp"
+    },
+    "orbital-smash": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/orbital-smash",
+      "front": "orbital-smash-front.webp",
+      "spine": "orbital-smash-spine.webp",
+      "back": "orbital-smash-back.webp"
+    },
+    "core-breach": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/core-breach",
+      "front": "core-breach-front.webp",
+      "spine": "core-breach-spine.webp",
+      "back": "core-breach-back.webp"
+    },
+    "reversi-retreat": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/reversi-retreat",
+      "front": "reversi-retreat-front.webp",
+      "spine": "reversi-retreat-spine.webp",
+      "back": "reversi-retreat-back.webp"
+    },
+    "spawn-garage": {
+      "source": "spawn",
+      "sourcePage": "https://www.spawn.co/@theflying314/spawn-garage",
+      "front": "spawn-garage-front.webp",
+      "spine": "spawn-garage-spine.webp",
+      "back": "spawn-garage-back.webp"
+    }
+  },
+  "additions": [
+    {
+      "id": "core-breach",
+      "title": "Core Breach",
+      "genre": "Six-axis action",
+      "tagline": "Rescue the miners. Take out the reactor. Get out.",
+      "description": "Fly a mining gunship through robot-held mines with six degrees of freedom. Rescue miners, destroy the reactor, and escape.",
+      "cover": "/arcade/box-art/core-breach-front.webp",
+      "playUrl": "https://www.spawn.co/@theflying314/core-breach",
+      "screenshots": []
+    },
+    {
+      "id": "reversi-retreat",
+      "title": "Reversi Retreat",
+      "genre": "Strategy puzzle",
+      "tagline": "Make your next move in the mountains.",
+      "description": "Play Reversi in an alpine valley with friendly bots, an in-game coach, and ranked games with friends.",
+      "cover": "/arcade/box-art/reversi-retreat-front.webp",
+      "playUrl": "https://www.spawn.co/@theflying314/reversi-retreat",
+      "screenshots": []
+    },
+    {
+      "id": "spawn-garage",
+      "title": "Spawn Garage",
+      "genre": "Driving simulator",
+      "tagline": "Pick a car. Take it to the airfield.",
+      "description": "Pick a car from the garage and drive it around the airfield. Try the cars, tune your driving, and explore their handling.",
+      "cover": "/arcade/box-art/spawn-garage-front.webp",
+      "playUrl": "https://www.spawn.co/@theflying314/spawn-garage",
+      "screenshots": []
+    }
+  ]
+}

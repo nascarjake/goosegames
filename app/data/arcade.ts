@@ -1,8 +1,11 @@
+import { arcadeEntries, withBoxArt } from "./box-art";
+
 export type ArcadeGame = {
   id: string;
   title: string;
   genre: string;
   cover: string;
+  boxArt?: { front?: string; spine?: string; back?: string; source?: string };
   tagline: string;
   description: string;
   screenshots: { src: string; alt: string }[];
@@ -27,7 +30,7 @@ const shots = (id: string, captions: string[]) =>
 
 // Launch only user-supplied public URLs. Covers are promotional illustrations;
 // screenshots are authentic captures.
-export const arcadeGames: ArcadeGame[] = [
+const baseGames: ArcadeGame[] = [
   {
     id: "im-tired",
     title: "I'm Tired",
@@ -290,6 +293,8 @@ export const arcadeGames: ArcadeGame[] = [
     },
   },
 ];
+
+export const arcadeGames = [...baseGames, ...arcadeEntries].map(withBoxArt);
 
 export const studioCartridge: ArcadeGame = {
   id: "goose",
