@@ -47,6 +47,17 @@
 .dragHint{margin:0 0 14px;text-align:center;font-size:.8rem;color:#b8c2d3}
 .inlineViewer .case{--box-height:min(45dvh,355px)}
 .inlineViewer .scene{padding-block:14px 12px}
+/* A single small hover cue. Keep the Y flip on --box-turn so dragging owns the face. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .inlineViewer .case:hover:not(:active):not([data-grabbing]) {
+    animation: coverShimmy .44s ease-in-out 1;
+  }
+  @keyframes coverShimmy {
+    0%, 100% { rotate: y 0deg; }
+    34% { rotate: y -6deg; }
+    67% { rotate: y 3deg; }
+  }
+}
 .inlineControls{display:grid;justify-items:center}
 .inlineControls button{font:inherit;font-weight:800;cursor:pointer;padding:9px 13px;background:#222d40;border:1px solid #8494aa;border-radius:7px;color:#f9fafc}
 .inlineControls button:focus-visible{outline:2px solid #ffe365;outline-offset:3px}
