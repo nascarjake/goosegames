@@ -29,17 +29,26 @@ export function canonicalGames(games: ArcadeGame[]): ArcadeGame[] {
   return games.filter(game => !classic || !isOrbitalSpawn(game.playUrl));
 }
 
-export function withBoxArt(entry: ArcadeGame): ArcadeGame {
+export function withBoxArt(entry: ArcadeGame, fromCatalog = false): ArcadeGame {
   const game = withOfficialTrailer(entry);
   const parts = data.boxes[game.id];
-  const front = href(parts?.front);
+  const media = game.screenshots ?? [];
+  const face = (role: "back" | "spine") => fromCatalog
+    ? media.find((image) => image.id?.startsWith(`box-${role}-`))?.src
+    : undefined;
+  const managedFront = fromCatalog && /^https:\/\/(?:jakedoesdev\.com\/api\/games\/media\/games\/|(?:[a-z0-9-]+\.)?spawnfile\.io\/|www\.spawn\.co\/api\/og\/)/i.test(game.cover);
+  const front = managedFront ? game.cover : href(parts?.front) ?? game.cover;
+  const back = face("back") ?? href(parts?.back);
+  const spine = face("spine") ?? href(parts?.spine);
   const cleaned = game.id === "orbital-smash" ? {
     ...game, playUrl: "https://orbitalsmash.com/", embedUrl: undefined, controlsHint: undefined,
     tagline: "One orbit. Two ways to play.",
     description: "Swing a chain through the swarm in the original Orbital Smash, or take the fight into V2 on Spawn. Choose an edition at OrbitalSmash.com.",
   } : game;
-  return parts ? {
-    ...cleaned, cover: front ?? cleaned.cover,
-    boxArt: { front, back: href(parts.back), spine: href(parts.spine), source: parts.source },
-  } : cleaned;
+  if (!parts && !back && !spine) return cleaned;
+  return {
+    ...cleaned, cover: front || cleaned.cover,
+    screenshots: fromCatalog ? media.filter((image) => !/^box-(?:back|spine)-/.test(image.id ?? "")) : media,
+    boxArt: { front, back, spine, source: parts?.source ?? "goosegames" },
+  };
 }

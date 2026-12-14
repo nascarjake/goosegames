@@ -9,7 +9,7 @@ export type ArcadeGame = {
   boxArt?: { front?: string; spine?: string; back?: string; source?: string };
   tagline: string;
   description: string;
-  screenshots: { src: string; alt: string }[];
+  screenshots: { id?: string; src: string; alt: string }[];
   playUrl?: string;
   embedUrl?: string;
   controlsHint?: string;
@@ -299,7 +299,7 @@ const baseGames: ArcadeGame[] = [
 const initialOrder = ["core-breach", "reversi-retreat", "spawn-garage"];
 const initialRank = (id: string) => initialOrder.includes(id) ? initialOrder.indexOf(id) : initialOrder.length;
 export const arcadeGames = [...baseGames, ...arcadeEntries, ...catalogExtras as ArcadeGame[]]
-  .sort((a, b) => initialRank(a.id) - initialRank(b.id)).map(withBoxArt);
+  .sort((a, b) => initialRank(a.id) - initialRank(b.id)).map((entry) => withBoxArt(entry));
 
 const staticGameIds = new Set(arcadeGames.map(game => game.id));
 export function gamePageHref(id: string): string {

@@ -57,7 +57,7 @@ async function fetchGameCatalog(signal: AbortSignal): Promise<ArcadeGame[] | nul
   if (!response.ok) throw new Error("Game catalog unavailable");
   const payload = await response.json() as CatalogResponse;
   // An empty catalog is valid. Use the static fallback only when the API is unavailable or malformed.
-  return Array.isArray(payload.games) ? canonicalGames(payload.games as ArcadeGame[]).map(normalizeGame).map(withBoxArt) : null;
+  return Array.isArray(payload.games) ? canonicalGames(payload.games as ArcadeGame[]).map(normalizeGame).map((entry) => withBoxArt(entry, true)) : null;
 }
 
 // Static detail pages can still show videos added through the live catalog.
