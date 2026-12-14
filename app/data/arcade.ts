@@ -6,7 +6,7 @@ export type ArcadeGame = {
   title: string;
   genre: string;
   cover: string;
-  boxArt?: { front?: string; spine?: string; back?: string; source?: string };
+  boxArt?: { front?: string; spine?: string; back?: string; inside?: string; source?: string };
   tagline: string;
   description: string;
   screenshots: { id?: string; src: string; alt: string }[];

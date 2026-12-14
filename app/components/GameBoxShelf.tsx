@@ -30,6 +30,9 @@ type Preview = { game: ArcadeGame; x: number; y: number; width: number };
 
 export function GameBoxShelf({ games, selectedId }: { games: ArcadeGame[]; selectedId: string }) {
   const [sort, setSort] = useState<ShelfSort>("curated");
+  const [opened, setOpened] = useState<string | null>(null);
+  const openedPanel = useRef<HTMLElement>(null);
+  const openedButton = useRef<HTMLButtonElement | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -82,21 +85,84 @@ export function GameBoxShelf({ games, selectedId }: { games: ArcadeGame[]; selec
       dismiss();
       setSort(event.target.value as ShelfSort);
     }}><option value="curated">Arcade order</option><option value="title">Title A–Z</option><option value="reverse">Title Z–A</option></select></label></div>
-    <ul className={styles.grid}>
+    {opened && ordered.find(game => game.id === opened) && <OpenCase key={opened} game={ordered.find(game => game.id === opened)!} panel={openedPanel} close={() => { setOpened(null); openedButton.current?.focus({ preventScroll: true }); }} />}
+    <ul className={styles.physicalGrid}>
       {ordered.map(game => <li key={game.id}>
-        <Link className={styles.pick} href={gamePageHref(game.id)} prefetch={false} data-selected={game.id === selectedId} aria-label={game.title}
-          onPointerEnter={event => { if (event.pointerType === "mouse") open(game, event.currentTarget, true); }}
-          onPointerLeave={dismiss} onBlur={dismiss} onClick={dismiss}
-          onFocus={event => { if (event.currentTarget.matches(":focus-visible")) open(game, event.currentTarget, false); }}>
-          <span className={styles.package}>
-            <span className={styles.shelfSpine} aria-hidden="true">{game.boxArt?.spine ? <Panel key={game.boxArt.spine} src={game.boxArt.spine} className={styles.spineArt} /> : game.title}</span>
-            <Cover key={game.cover} game={game} sizes="(max-width: 600px) 45vw, 20vw" />
-          </span>
-        </Link>
+        <ShelfCase game={game} selected={game.id === selectedId} expanded={opened === game.id}
+          onPreview={(button, pointer) => { if (!opened) open(game, button, pointer); }}
+          onDismiss={dismiss}
+          onOpen={button => {
+            dismiss();
+            if (opened === game.id) { setOpened(null); return; }
+            openedButton.current = button; setOpened(game.id);
+            requestAnimationFrame(() => { openedPanel.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); openedPanel.current?.focus({ preventScroll: true }); });
+          }} />
       </li>)}
     </ul>
     {preview && createPortal(<ShelfPreview key={preview.game.id} {...preview} />, document.body)}
   </>;
+}
+
+function ShelfCase({ game, selected, expanded, onOpen, onPreview, onDismiss }: {
+  game: ArcadeGame; selected: boolean; expanded: boolean;
+  onOpen: (button: HTMLButtonElement) => void;
+  onPreview: (button: HTMLButtonElement, pointer: boolean) => void; onDismiss: () => void;
+}) {
+  const scene = useRef<HTMLButtonElement>(null), box = useRef<HTMLSpanElement>(null);
+  const turn = useRef<ReturnType<typeof bindBoxTurn> | null>(null);
+  useEffect(() => {
+    if (!scene.current || !box.current) return;
+    const view = bindBoxTurn(scene.current, box.current, () => undefined, { fixedRatio: true, onDrag: onDismiss });
+    turn.current = view;
+    return () => { view.destroy(); turn.current = null; };
+    // Instance geometry is attached to this keyed game card for its lifetime.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.id]);
+  return <button type="button" className={styles.physicalPick} ref={scene} aria-expanded={expanded}
+    aria-label={`Open ${game.title} box`} data-selected={selected}
+    onPointerEnter={e => { if (e.pointerType === "mouse") onPreview(e.currentTarget, true); }}
+    onPointerLeave={onDismiss} onBlur={onDismiss}
+    onFocus={e => { if (e.currentTarget.matches(":focus-visible")) onPreview(e.currentTarget, false); }}
+    onKeyDown={e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); onDismiss(); if (!e.repeat) turn.current?.flip(); } }}
+    onClick={e => { if (!turn.current?.shouldSuppressClick(e.nativeEvent)) onOpen(e.currentTarget); }}>
+    <span ref={box} className={styles.physicalCase} aria-hidden="true">
+      <span className={styles.physicalFront} data-box-front><Cover key={game.cover} game={game} sizes="200px" /></span>
+      <span className={styles.physicalBack} data-box-back><span className={styles.fallback}>{game.title}</span><Panel src={game.boxArt?.back} className={styles.physicalBackArt} /></span>
+      <span className={styles.physicalHinge}>{game.title}<Panel src={game.boxArt?.spine} className={styles.spineArt} /></span>
+      <span className={styles.physicalOuterEdge} />
+    </span>
+  </button>;
+}
+
+function OpenCase({ game, panel, close }: { game: ArcadeGame; panel: React.RefObject<HTMLElement | null>; close: () => void }) {
+  const [failed, setFailed] = useState(false);
+  const still = game.screenshots[0]?.src || game.cover;
+  const video = game.video?.type === "mp4" && !game.video.embedNotice ? game.video.src : null;
+  const play = game.playUrl || game.embedUrl;
+  return <section ref={panel} tabIndex={-1} className={styles.openStage} aria-label={`${game.title} opened game case`}
+    onKeyDown={e => { if (e.key === "Escape") close(); }}>
+    <div className={styles.stageTools}><strong>{game.title}</strong><button type="button" onClick={close}>Close case</button></div>
+    <div className={styles.stageContent}>
+      <div className={styles.openCase}>
+        {game.boxArt?.inside ? <Panel src={game.boxArt.inside} className={styles.insideSpread} /> :
+          <div className={styles.booklet}><Cover game={game} sizes="170px" /></div>}
+        <div className={styles.cartridgeBay}>
+          {play ? <a className={styles.cartridge} href={play} target="_blank" rel="noopener noreferrer" aria-label={`Play ${game.title} in a new tab`}>
+            <span className={styles.cartSticker}><Panel src={game.cover} className={styles.cartArt} /></span>
+            <span className={styles.cartRibs} aria-hidden="true" /><strong>▶ Play</strong>
+          </a> : <span className={styles.cartUnavailable}>Preview only</span>}
+        </div>
+      </div>
+      <div className={styles.stagePreview}>
+        <div className={styles.stageMedia}>
+          {video && !failed ? <video key={video} src={video} poster={still} muted autoPlay playsInline controls preload="metadata" onError={() => setFailed(true)} /> :
+            <Panel src={still} className={styles.hoverStill} />}
+        </div>
+        <p>{game.tagline || game.description}</p>
+        <Link href={gamePageHref(game.id)} prefetch={false}>Game page ↗</Link>
+      </div>
+    </div>
+  </section>;
 }
 
 function ShelfPreview({ game, x, y, width }: Preview) {

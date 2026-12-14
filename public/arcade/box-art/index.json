@@ -83,63 +83,72 @@
       "sourcePage": "https://www.spawn.co/@theflying314/i-m-tired",
       "front": "im-tired-front.webp",
       "spine": "im-tired-spine.webp",
-      "back": "im-tired-back.webp"
+      "back": "im-tired-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1796523174829-inside-spread-ca272ba2-21a8-4014-be21-28b90368a608-1796523174829.webp"
     },
     "daho": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/daho",
       "front": "daho-front.webp",
       "spine": "daho-spine.webp",
-      "back": "daho-back.webp"
+      "back": "daho-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1796529166039-inside-spread-d58acc26-d35b-4447-9818-1577e911b658-1796529166039.webp"
     },
     "bridge-builder": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/bridge-builder",
       "front": "bridge-builder-front.webp",
       "spine": "bridge-builder-spine.webp",
-      "back": "bridge-builder-back.webp"
+      "back": "bridge-builder-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1796522508056-inside-spread-6ab30a7d-716b-4906-aace-84789c722fb6-1796522508056.webp"
     },
     "land-ho": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/land-ho",
       "front": "land-ho-front.webp",
       "spine": "land-ho-spine.webp",
-      "back": "land-ho-back.webp"
+      "back": "land-ho-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1795630712420-inside-spread-d4f11728-d980-4730-be96-8531abd35623-1795630712420.webp"
     },
     "prime-time-tower": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/prime-time-tower-tv-tycoon",
       "front": "prime-time-tower-front.webp",
       "spine": "prime-time-tower-spine.webp",
-      "back": "prime-time-tower-back.webp"
+      "back": "prime-time-tower-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1796070068138-inside-spread-d9a0060f-cfdb-4e49-a715-b50f59b48f9b-1796070068138.webp"
     },
     "spawn-flight-simulator": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/spawn-flight-simulator",
       "front": "spawn-flight-simulator-front.webp",
       "spine": "spawn-flight-simulator-spine.webp",
-      "back": "spawn-flight-simulator-back.webp"
+      "back": "spawn-flight-simulator-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1795717401436-inside-spread-1efc8b2d-2713-47e3-b431-b6a6a4f8c67f-1795717401436.webp"
     },
     "butter-up": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/butter-up",
       "front": "butter-up-front.webp",
       "spine": "butter-up-spine.webp",
-      "back": "butter-up-back.webp"
+      "back": "butter-up-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1795558853809-inside-spread-860d5b68-19d9-4d37-921c-a1205c0c01f2-1795558853809.webp"
     },
     "dance-dance-spawn": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/dance-dance-spawn",
       "front": "dance-dance-spawn-front.webp",
       "spine": "dance-dance-spawn-spine.webp",
-      "back": "dance-dance-spawn-back.webp"
+      "back": "dance-dance-spawn-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1795297477120-inside-spread-3b8dcf9b-139c-4f5b-85e0-8cc8810ebd58-1795297477120.webp"
     },
     "go-garden": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/go-garden",
       "front": "go-garden-front.webp",
       "spine": "go-garden-spine.webp",
-      "back": "go-garden-back.webp"
+      "back": "go-garden-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1796065033267-inside-spread-37df7ee4-8dcc-4856-86ae-65651e4626ad-1796065033267.webp"
     },
     "glitter-doll-studio": {
       "source": "spawn",
@@ -153,28 +162,32 @@
       "sourcePage": "https://www.spawn.co/@theflying314/orbital-smash",
       "front": "orbital-smash-front.webp",
       "spine": "orbital-smash-spine.webp",
-      "back": "orbital-smash-back.webp"
+      "back": "orbital-smash-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1796891683058-inside-spread-efaf604f-a788-47d2-ba83-40c8c2c3beae-1796891683058.webp"
     },
     "core-breach": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/core-breach",
       "front": "core-breach-front.webp",
       "spine": "core-breach-spine.webp",
-      "back": "core-breach-back.webp"
+      "back": "core-breach-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1796785843600-inside-spread-06c582c6-d57b-4928-835c-91108e7a9f47-1796785843600.webp"
     },
     "reversi-retreat": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/reversi-retreat",
       "front": "reversi-retreat-front.webp",
       "spine": "reversi-retreat-spine.webp",
-      "back": "reversi-retreat-back.webp"
+      "back": "reversi-retreat-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1795398319928-inside-spread-75d2bed7-e9a0-4dc3-b080-777764c79377-1795398319928.webp"
     },
     "spawn-garage": {
       "source": "spawn",
       "sourcePage": "https://www.spawn.co/@theflying314/spawn-garage",
       "front": "spawn-garage-front.webp",
       "spine": "spawn-garage-spine.webp",
-      "back": "spawn-garage-back.webp"
+      "back": "spawn-garage-back.webp",
+      "inside": "https://spawnfile.io/dev/character-assets/1795722511581-inside-spread-4ea13d0f-8756-4d72-9c85-069341ce38ca-1795722511581.webp"
     }
   },
   "additions": [

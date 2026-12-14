@@ -1,10 +1,11 @@
 export /** Pointer-driven inspection shared by the desktop and web box viewers. */
-function bindBoxTurn(scene, box, describe) {
+function bindBoxTurn(scene, box, describe, options = {}) {
   const rest = 14;
-  let back = false, angle = rest, drag = null;
+  let back = false, angle = rest, drag = null, suppress = false;
   const face = (rear) => box.querySelector(rear ? '[data-box-back]' : '[data-box-front]');
   const ratios = [2 / 3, 2 / 3];
   function fit() {
+    if (options.fixedRatio) return;
     for (const rear of [false, true]) {
       const img = face(rear)?.querySelector('img');
       ratios[Number(rear)] = img?.naturalWidth > 0 && img.naturalHeight > 0
@@ -36,6 +37,7 @@ function bindBoxTurn(scene, box, describe) {
   }
   function down(e) {
     if (drag || !e.isPrimary || e.button !== 0 || !box.contains(e.target)) return;
+    suppress = false;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, origin: angle,
       plus: target(1), minus: target(-1), active: false, distance: 0 };
     // Do not capture until movement is horizontal. A vertical swipe still scrolls the dialog.
@@ -47,12 +49,14 @@ function bindBoxTurn(scene, box, describe) {
       if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
       if (Math.abs(dx) < 6) return;
       drag.active = true;
+      suppress = true;
+      options.onDrag?.();
       scene.setPointerCapture(e.pointerId);
       box.dataset.grabbing = '';
     }
     drag.distance = dx;
     const range = dx >= 0 ? drag.plus - drag.origin : drag.origin - drag.minus;
-    const travel = Math.max(120, box.offsetWidth * .72);
+    const travel = Math.max(options.fixedRatio ? 63 : 120, box.offsetWidth * .72);
     set(drag.origin + Math.sign(dx) * Math.min(range, Math.abs(dx) / travel * range));
   }
   function end(e) {
@@ -61,7 +65,7 @@ function bindBoxTurn(scene, box, describe) {
     if (!drag || drag.id !== e.pointerId) return;
     const { active, origin, distance, plus, minus } = drag;
     drag = null;
-    const commit = active && e.type === 'pointerup' && Math.abs(distance) >= Math.max(40, box.offsetWidth * .22);
+    const commit = active && e.type === 'pointerup' && Math.abs(distance) >= Math.max(options.fixedRatio ? 24 : 40, box.offsetWidth * .22);
     settle(commit, commit ? distance > 0 ? plus : minus : origin);
   }
   function leave() { if (drag && !drag.active) drag = null; }
@@ -70,7 +74,7 @@ function bindBoxTurn(scene, box, describe) {
     ['lostpointercapture', end], ['pointerleave', leave], ['dragstart', noNative], ['load', fit], ['error', fit]];
   for (const [event, fn] of listeners) scene.addEventListener(event, fn, true);
   set(rest);
-  return { flip, destroy() {
+  return { flip, shouldSuppressClick(event) { const blocked = suppress && event.detail !== 0; suppress = false; return blocked; }, destroy() {
     for (const [event, fn] of listeners) scene.removeEventListener(event, fn, true);
     if (drag && scene.hasPointerCapture(drag.id)) scene.releasePointerCapture(drag.id);
     drag = null;

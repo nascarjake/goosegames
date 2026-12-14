@@ -2,7 +2,7 @@ import type { ArcadeGame } from "./arcade";
 import art from "../../public/arcade/box-art/index.json";
 
 const data = art as {
-  boxes: Record<string, { front?: string; back?: string; spine?: string; source?: string }>;
+  boxes: Record<string, { front?: string; back?: string; spine?: string; inside?: string; source?: string }>;
   additions: ArcadeGame[];
 };
 
@@ -33,22 +33,23 @@ export function withBoxArt(entry: ArcadeGame, fromCatalog = false): ArcadeGame {
   const game = withOfficialTrailer(entry);
   const parts = data.boxes[game.id];
   const media = game.screenshots ?? [];
-  const face = (role: "back" | "spine") => fromCatalog
+  const face = (role: "back" | "spine" | "inside") => fromCatalog
     ? media.find((image) => image.id?.startsWith(`box-${role}-`))?.src
     : undefined;
   const managedFront = fromCatalog && /^https:\/\/(?:jakedoesdev\.com\/api\/games\/media\/games\/|(?:[a-z0-9-]+\.)?spawnfile\.io\/|www\.spawn\.co\/api\/og\/)/i.test(game.cover);
   const front = managedFront ? game.cover : href(parts?.front) ?? game.cover;
   const back = face("back") ?? href(parts?.back);
   const spine = face("spine") ?? href(parts?.spine);
+  const inside = face("inside") ?? parts?.inside;
   const cleaned = game.id === "orbital-smash" ? {
     ...game, playUrl: "https://orbitalsmash.com/", embedUrl: undefined, controlsHint: undefined,
     tagline: "One orbit. Two ways to play.",
     description: "Swing a chain through the swarm in the original Orbital Smash, or take the fight into V2 on Spawn. Choose an edition at OrbitalSmash.com.",
   } : game;
-  if (!parts && !back && !spine) return cleaned;
+  if (!parts && !back && !spine && !inside) return cleaned;
   return {
     ...cleaned, cover: front || cleaned.cover,
-    screenshots: fromCatalog ? media.filter((image) => !/^box-(?:back|spine)-/.test(image.id ?? "")) : media,
-    boxArt: { front, back, spine, source: parts?.source ?? "goosegames" },
+    screenshots: fromCatalog ? media.filter((image) => !/^box-(?:back|spine|inside)-/.test(image.id ?? "")) : media,
+    boxArt: { front, back, spine, inside, source: parts?.source ?? "goosegames" },
   };
 }
