@@ -28,7 +28,7 @@ function Cover({ game, sizes, eager = false }: { game: ArcadeGame; sizes: string
 type ShelfSort = "curated" | "title" | "reverse";
 type Preview = { game: ArcadeGame; x: number; y: number; width: number };
 
-export function GameBoxShelf({ games, selectedId }: { games: ArcadeGame[]; selectedId: string }) {
+export function GameBoxShelf({ games, selectedId, onSelect }: { games: ArcadeGame[]; selectedId: string; onSelect?: (game: ArcadeGame, button: HTMLButtonElement) => void }) {
   const [sort, setSort] = useState<ShelfSort>("curated");
   const [opened, setOpened] = useState<string | null>(null);
   const openedPanel = useRef<HTMLElement>(null);
@@ -88,11 +88,12 @@ export function GameBoxShelf({ games, selectedId }: { games: ArcadeGame[]; selec
     {opened && ordered.find(game => game.id === opened) && <OpenCase key={opened} game={ordered.find(game => game.id === opened)!} panel={openedPanel} close={() => { setOpened(null); openedButton.current?.focus({ preventScroll: true }); }} />}
     <ul className={styles.physicalGrid}>
       {ordered.map(game => <li key={game.id}>
-        <ShelfCase game={game} selected={game.id === selectedId} expanded={opened === game.id}
+        <ShelfCase game={game} selected={game.id === selectedId} expanded={onSelect ? selectedId === game.id : opened === game.id} controls={onSelect ? "goose-console-workbench" : undefined}
           onPreview={(button, pointer) => { if (!opened) open(game, button, pointer); }}
           onDismiss={dismiss}
           onOpen={button => {
             dismiss();
+            if (onSelect) { onSelect(game, button); return; }
             if (opened === game.id) { setOpened(null); return; }
             openedButton.current = button; setOpened(game.id);
             requestAnimationFrame(() => { openedPanel.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); openedPanel.current?.focus({ preventScroll: true }); });
@@ -103,8 +104,8 @@ export function GameBoxShelf({ games, selectedId }: { games: ArcadeGame[]; selec
   </>;
 }
 
-function ShelfCase({ game, selected, expanded, onOpen, onPreview, onDismiss }: {
-  game: ArcadeGame; selected: boolean; expanded: boolean;
+function ShelfCase({ game, selected, expanded, controls, onOpen, onPreview, onDismiss }: {
+  game: ArcadeGame; selected: boolean; expanded: boolean; controls?: string;
   onOpen: (button: HTMLButtonElement) => void;
   onPreview: (button: HTMLButtonElement, pointer: boolean) => void; onDismiss: () => void;
 }) {
@@ -118,7 +119,7 @@ function ShelfCase({ game, selected, expanded, onOpen, onPreview, onDismiss }: {
     // Instance geometry is attached to this keyed game card for its lifetime.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.id]);
-  return <button type="button" className={styles.physicalPick} ref={scene} aria-expanded={expanded}
+  return <button type="button" className={styles.physicalPick} ref={scene} aria-expanded={expanded} aria-controls={controls}
     aria-label={`Open ${game.title} box`} data-selected={selected}
     onPointerEnter={e => { if (e.pointerType === "mouse") onPreview(e.currentTarget, true); }}
     onPointerLeave={onDismiss} onBlur={onDismiss}

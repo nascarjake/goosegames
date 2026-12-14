@@ -1,2 +1,2 @@
-import { ArcadeExperience } from "./components/ArcadeExperience";
-export default function Home() { return <ArcadeExperience />; }
+import { ConsoleArcade } from "./components/ConsoleArcade";
+export default function Home() { return <ConsoleArcade />; }
