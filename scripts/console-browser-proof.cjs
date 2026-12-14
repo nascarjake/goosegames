@@ -15,7 +15,7 @@ const depot=[
  ["core-breach","Core Breach",destination],["reversi-retreat","Reversi Retreat","https://www.spawn.co/@theflying314/reversi-retreat"],
  ["spawn-garage","Spawn Garage","https://www.spawn.co/@theflying314/spawn-garage"],["i-m-tired","I’m Tired","https://www.spawn.co/@theflying314/i-m-tired"],
  ["orbital-smash","Orbital Smash","https://orbitalsmash.com/"],["archive-example","Archive Example",null]
-].map(([id,title,playUrl])=>({id,title,genre:"Arcade",cover:"/arcade/box-art/"+(id==="archive-example"?"core-breach":id==="i-m-tired"?"im-tired":id)+"-front.webp",tagline:"An original Goose Games cartridge.",description:"Brought to you by the Goose Games arcade.",screenshots:[],availability:playUrl?"playable":"archive",playUrl}));
+].map(([id,title,playUrl])=>({id,title,genre:"Arcade",cover:"/arcade/box-art/"+(id==="archive-example"?"core-breach":id==="i-m-tired"?"im-tired":id)+"-front.webp",tagline:"An original Goose Games cartridge.",description:"Brought to you by the Goose Games arcade.",screenshots:[],availability:playUrl?"playable":"archive",...(id==="core-breach"?{video:{type:"mp4",src:"/arcade/videos/im-tired.mp4",externalUrl:"/arcade/videos/im-tired.mp4"}}:{}),playUrl}));
 async function hydrate(p,base){
  await p.context().route("https://jakedoesdev.com/api/games",r=>r.fulfill({json:{games:depot},headers:{"access-control-allow-origin":"*"}}));
  await p.context().route("https://www.spawn.co/**",r=>r.fulfill({body:"Fixture game launch"}));
@@ -41,35 +41,52 @@ async function hydrate(p,base){
   await desktop.mouse.move(b.x+b.width*.75,b.y+b.height*.5);await desktop.mouse.down();
   await desktop.mouse.move(b.x+b.width*.2,b.y+b.height*.5,{steps:5});await desktop.mouse.up();
   assert.equal(await first.getAttribute("aria-expanded"),"false");
+  await desktop.evaluate(()=>window.scrollTo({top:520,behavior:"instant"}));
+  const before=await desktop.evaluate(()=>scrollY);
   await first.press("Enter");
-  const take=desktop.getByRole("button",{name:"Take cartridge"});
-  await take.waitFor();
-  await desktop.evaluate(()=>window.scrollTo(0,0));
+  const modal=desktop.getByRole("dialog");
+  await modal.getByRole("heading",{name:"Core Breach"}).waitFor();
+  assert.equal(await desktop.evaluate(()=>scrollY),before,"opening a case keeps the shelf in place");
+  await modal.getByLabel("Core Breach trailer").waitFor();
+  assert.equal(await modal.locator("video").count(),1);
+  await modal.getByRole("button",{name:/Next: Reversi Retreat/}).click();
+  await modal.getByRole("heading",{name:"Reversi Retreat"}).waitFor();
+  assert.equal(await modal.getByLabel("Core Breach trailer").count(),0,"browsing removes the old trailer");
+  await desktop.keyboard.press("ArrowLeft");
+  await modal.getByRole("heading",{name:"Core Breach"}).waitFor();
   await snap(desktop,"Goose Console - Open Case.png");
-  await take.press("Enter");
-  await desktop.getByText("CARTRIDGE IN HAND").waitFor();
-  await desktop.getByRole("button",{name:"Insert cartridge"}).press("Enter");
+  await desktop.mouse.click(3,3);
+  await modal.waitFor({state:"hidden"});
+  assert.equal(await desktop.evaluate(()=>scrollY),before,"clicking away restores browsing position");
+  assert.equal(await first.evaluate(e=>document.activeElement===e),true);
+  await desktop.getByLabel("Sort games").selectOption("title");
+  await first.click();
+  await modal.getByRole("button",{name:"Next: I’m Tired"}).waitFor();
+  await desktop.keyboard.press("Escape");
+  await modal.waitFor({state:"hidden"});
+  await first.click();
+  const insert=modal.getByRole("button",{name:"Insert cartridge"});
+  await insert.click();
+  assert.equal(await desktop.evaluate(()=>scrollY),0,"insert snaps to top immediately");
+  await desktop.locator("dialog[data-leaving=true]").waitFor();
+  await desktop.locator('dialog [aria-hidden=true]').filter({hasText:"GG/01 · GAME PAK"}).last().waitFor();
   await desktop.getByText("READING CARTRIDGE").waitFor();
   const play=desktop.getByRole("link",{name:"Play Core Breach in a new tab"});
   await play.waitFor();
+  await modal.waitFor({state:"hidden"});
   assert.equal(await play.getAttribute("href"),destination);
+  const buttonRect=await play.boundingBox(), consoleRect=await desktop.locator('[data-renderer]').first().boundingBox();
+  assert.ok(buttonRect.x+buttonRect.width<consoleRect.x,"Play Game is on the left of the console");
   const [popup]=await Promise.all([desktop.waitForEvent("popup"),play.click()]);
   await popup.waitForLoadState();
   assert.equal(popup.url(),destination);
   await popup.close();
-  await desktop.evaluate(()=>window.scrollTo(0,0));
   await snap(desktop,"Goose Console - Ready to Play.png");
   await desktop.getByRole("button",{name:/Eject/}).click();
-  await take.waitFor();
-  await desktop.evaluate(()=>document.documentElement.style.scrollBehavior="auto");
-  await take.dragTo(desktop.locator('[data-renderer]').first());
-  await play.waitFor();
-  assert.equal(await desktop.getByRole("link",{name:"Game page"}).getAttribute("href"),"/games/core-breach/");
-  await desktop.keyboard.press("Escape");
-  await desktop.locator("button[aria-label=\"Open Core Breach box\"][aria-expanded=\"false\"]").waitFor();
+  await desktop.getByText("SLOT EMPTY").waitFor();
   await desktop.getByRole("button",{name:"Open Archive Example box"}).click();
-  await desktop.getByText("PREVIEW ONLY").waitFor();
-  assert.equal(await desktop.getByRole("button",{name:"Take cartridge"}).count(),0);
+  await modal.getByText("PREVIEW ONLY").waitFor();
+  assert.equal(await modal.getByRole("button",{name:"Insert cartridge"}).count(),0);
 
   const mobile=await browser.newContext({...devices["iPhone 13"],reducedMotion:"reduce",deviceScaleFactor:1});
   // Deliberately disable WebGL, entirely separate from the rendering assertion above.
@@ -80,7 +97,11 @@ async function hydrate(p,base){
   const wide=await phone.evaluate(()=>document.scrollingElement.scrollWidth<=innerWidth+1);
   assert.ok(wide,"mobile page must fit viewport");
   await phone.getByRole("button",{name:"Open Core Breach box"}).tap();
-  await phone.getByRole("button",{name:"Take cartridge"}).tap();
+  const phoneCase=phone.getByRole("dialog");
+  await phoneCase.waitFor();
+  assert.equal(await phoneCase.evaluate(e=>e.scrollTop),0,"mobile case opens at the top");
+  assert.ok(await phoneCase.evaluate(e=>e.scrollWidth<=innerWidth+1),"mobile case must fit viewport");
+  await snap(phone,"Goose Console - Phone Case.png");
   await phone.getByRole("button",{name:"Insert cartridge"}).tap();
   await phone.getByRole("link",{name:"Play Core Breach in a new tab"}).waitFor();
   await snap(phone,"Goose Console - Phone.png");
@@ -95,11 +116,9 @@ async function hydrate(p,base){
    await open.locator("[data-box-front] img").evaluate(e=>e.decode());
    await snap(live,"Goose Console - 01 Arcade.png");
    await open.click();
-   await live.getByRole("button",{name:"Take cartridge"}).waitFor();
-   await live.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+   await live.getByRole("dialog").getByRole("heading",{name:"Core Breach"}).waitFor();
    await live.locator('[aria-label$="opened game case"] img').first().evaluate(e=>e.decode()).catch(()=>undefined);
    await snap(live,"Goose Console - 02 Open Case.png");
-   await live.getByRole("button",{name:"Take cartridge"}).click();
    await live.getByRole("button",{name:"Insert cartridge"}).click();
    await live.getByRole("link",{name:"Play Core Breach in a new tab"}).waitFor();
    await live.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
@@ -107,6 +126,6 @@ async function hydrate(p,base){
    await snap(live,"Goose Console - 03 Inserted.png");
    await live.close();
   }
-  console.log("PASS: live-catalog fixture; real WebGL; drag to flip; accessible Open → Take → Insert → Play; verified new tab target; desktop drag into console; Eject; Escape; archive; mobile touch; reduced-motion fallback; no horizontal overflow.");
+  console.log("PASS: catalog fixture; WebGL; drag to flip; dimmed case; trailer; neighbors follow sort; click-away/Escape; preserves shelf scroll; insert snaps to top and flies to console; Play left and correct new tab; archive; mobile touch; reduced-motion WebGL fallback.");
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

@@ -38,3 +38,63 @@
 .caseOpen .leaf[data-inside=true]{background:transparent;box-shadow:none}
 .tray{background:#111d20dd}
 @media(min-width:950px){.room{padding-top:29px}.intro h1{font-size:clamp(70px,7.7vw,125px)}.hardware{aspect-ratio:1.58}.collection{margin-top:29px;padding-top:19px}}
+
+/* Full-screen top-layer case. Empty space around the scene is the dismiss target. */
+.dialog{--orange:#ff8456;--mint:#9bdec2;--letter:#ecf0e4;--gray:#acbdb9;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:clamp(12px,3vh,30px) clamp(10px,2vw,32px);box-sizing:border-box;background:transparent;color:var(--letter);overflow:auto;overscroll-behavior:contain}
+.dialog[open]{display:grid;justify-items:center;align-items:safe center}
+.dialog::backdrop{background:rgb(4 8 10 /.80);backdrop-filter:blur(5px);animation:caseDim .24s ease-out both}
+@keyframes caseDim{from{opacity:0}}
+:global(html):has(.dialog[open]){overflow:hidden;scrollbar-gutter:stable}
+.caseScene{display:grid;grid-template-columns:minmax(64px,105px) minmax(0,1040px) minmax(64px,105px);gap:clamp(8px,1.65vw,25px);width:min(100%,1290px);align-items:center;pointer-events:none}
+.caseScene>*{pointer-events:auto}
+.casePanel{grid-column:2;grid-row:1;min-width:0;padding:clamp(13px,2.4vw,34px);border:1px solid #567a70;border-radius:19px;background:radial-gradient(ellipse at 20% 4%,#2b4841,transparent 59%),linear-gradient(155deg,#192a29,#121b20);box-shadow:0 24px 85px #000c,inset 0 1px #d4fff942;animation:panelReveal .32s cubic-bezier(.21,.72,.22,1) both}
+@keyframes panelReveal{from{opacity:.25;transform:translateY(14px) scale(.98)}}
+.casePanel .caseTop{margin-bottom:clamp(12px,2vw,25px);padding-bottom:12px;border-bottom:1px solid #647d705c}
+.caseGrid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(16px,2.4vw,36px);align-items:center}
+.caseGrid .caseOpen{aspect-ratio:1.55;max-height:none;min-height:130px;transform-origin:50% 70%;animation:unfold .44s cubic-bezier(.17,.82,.27,1) both}
+.caseGrid .leaf img{object-fit:cover;object-position:center}
+.caseGrid .tray{padding:7%;margin:6% 4%}
+.caseGrid .insert{width:100%;margin-top:18px;font-size:clamp(13px,1.6vw,19px)}
+.caseInfo{min-width:0}.caseInfo h2{outline:0;font-size:clamp(28px,4vw,59px);margin:5px 0 11px}
+.caseInfo .caseCopy{display:block;overflow:visible;line-height:1.5;font-size:14px;margin:13px 0 8px;max-width:none;overflow-wrap:anywhere}
+.mediaFrame{position:relative;aspect-ratio:16/9;border:1px solid #5d7a75;border-radius:9px;overflow:hidden;background:#080e11;box-shadow:0 8px 20px #0005}
+.mediaFrame img,.mediaFrame video,.mediaFrame iframe{display:block;object-fit:cover;width:100%;height:100%;border:0}.trailerLink{position:absolute;bottom:8px;right:8px;padding:8px 10px;border-radius:4px;background:#162426;color:white;font-weight:700}
+.more{display:inline-block;margin-top:5px;color:#acdcca;text-underline-offset:4px;text-decoration:underline;font-size:13px;font-weight:700}
+.neighbor{grid-row:1;min-width:0;display:grid;gap:8px;justify-items:center;background:transparent;border:0;color:#dceae3;text-align:center;padding:0;cursor:pointer;transition:transform .22s,filter .22s;filter:saturate(.65) brightness(.86)}
+.neighbor:hover,.neighbor:focus-visible{transform:translateY(-7px);filter:none}
+.neighbor[data-side=previous]{grid-column:1}.neighbor[data-side=next]{grid-column:3}
+.neighborCover{width:100%;aspect-ratio:2/3;position:relative;display:block;border-radius:5px;border:1px solid #87a197;box-shadow:4px 0 #37504a,8px 9px 19px #0009;overflow:hidden;background:#283f38}
+.neighborCover img{object-fit:cover}
+.neighborTitle{font:700 clamp(8px,.85vw,12px)/1.3 var(--mono);overflow-wrap:anywhere}
+.neighborArrow{display:grid;place-items:center;width:32px;height:28px;background:#243b36;border:1px solid #58796e;border-radius:4px}
+.cartridgeSeat{width:100%;max-width:185px;aspect-ratio:1.65}
+.cartridge{display:flex;flex-direction:column;box-sizing:border-box;width:100%;height:100%;padding:7%;background:linear-gradient(145deg,#ffa06c,#cf7549 50%,#883d27);border:1px solid #ffb593;border-radius:9px 12px 3px 3px;box-shadow:0 5px #552817,0 8px 13px #0009}
+.cartridge .sticker{width:100%;min-height:0;border:2px solid #202521}
+ .cartridge .sticker{background:#1b2a28}
+.cartridge .sticker img{position:absolute;clip-path:inset(0 0 0 60%);object-position:82% 45%}
+.cartridge .sticker strong{position:absolute;top:34%;left:7%;width:53%;color:#f4f5e5;font:900 clamp(7px,1.2vw,16px)/.99 Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.cartridge .sticker span{right:auto;bottom:auto;left:7%;top:11%;padding:0;color:#c1e2d4;background:none;font-size:clamp(4px,.6vw,8px)}
+.flyer{position:fixed;visibility:hidden;z-index:4;pointer-events:none;filter:drop-shadow(0 15px 13px #0008)}
+.dialog[data-leaving=true] .caseScene{pointer-events:none}.dialog[data-leaving=true] .caseScene>*{pointer-events:none}
+.dialog[data-leaving=true] .casePanel{animation:caseAway .36s .14s both}
+.dialog[data-leaving=true] .neighbor{animation:caseAway .24s both}
+.dialog[data-leaving=true] .cartridgeSeat{visibility:hidden}
+.dialog[data-leaving=true]::backdrop{animation:undim .5s .11s both}
+@keyframes caseAway{to{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes undim{to{opacity:0}}
+.nowPlaying .launch{margin-top:22px;flex-wrap:wrap;gap:12px}
+.nowPlaying .primary{font-size:clamp(19px,2.3vw,31px);min-height:64px;padding-inline:20px}
+.nowPlaying .more{margin-top:17px}
+.nowPlaying .booting{padding-left:0}
+@media(max-width:850px){.caseScene{grid-template-columns:64px minmax(0,1fr) 64px}.caseGrid{gap:15px}}
+@media(max-width:660px){
+ .caseScene{grid-template-columns:1fr 1fr;gap:11px}
+ .casePanel{grid-column:1/-1;grid-row:1}
+ .neighbor{grid-row:2;grid-template-columns:36px minmax(0,1fr);grid-template-rows:20px auto;gap:2px 8px;justify-items:start;align-items:center;text-align:left;min-height:44px;padding:4px 8px;border:1px solid #4b6960;background:#162522;border-radius:6px}
+ .neighbor[data-side=next]{grid-column:2}.neighborCover{grid-row:1/3}.neighborArrow{height:18px;width:29px}.neighborTitle{grid-column:2;font-size:10px}
+ .casePanel .caseTop{margin-bottom:12px}.caseGrid{grid-template-columns:1fr;gap:17px}.caseGrid>div:first-child{display:grid;justify-items:center}
+ .caseGrid .caseOpen{width:100%;max-width:370px;max-height:200px;aspect-ratio:1.9}.caseGrid .insert{margin-top:13px}
+ .caseInfo h2{font-size:clamp(28px,7vw,40px)}.caseInfo .caseCopy{font-size:13px}
+ .nowPlaying .primary{min-height:54px}
+}
+@media(prefers-reduced-motion:reduce){.dialog::backdrop,.casePanel,.caseGrid .caseOpen,.dialog[data-leaving=true] .casePanel,.dialog[data-leaving=true] .neighbor{animation:none}.neighbor{transition:none}}

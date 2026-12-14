@@ -25,10 +25,17 @@ function Cover({ game, sizes, eager = false }: { game: ArcadeGame; sizes: string
   );
 }
 
-type ShelfSort = "curated" | "title" | "reverse";
+export type ShelfSort = "curated" | "title" | "reverse";
 type Preview = { game: ArcadeGame; x: number; y: number; width: number };
 
-export function GameBoxShelf({ games, selectedId, onSelect }: { games: ArcadeGame[]; selectedId: string; onSelect?: (game: ArcadeGame, button: HTMLButtonElement) => void }) {
+export function orderShelfGames(games: ArcadeGame[], sort: ShelfSort) {
+  return sort === "curated" ? games : [...games].sort((a,b) =>
+    (sort === "title" ? 1 : -1) * a.title.localeCompare(b.title, undefined, {sensitivity:"base"}));
+}
+export function GameBoxShelf({ games, selectedId, onSelect, onSortChange, openId, caseDialogId }: {
+  games: ArcadeGame[]; selectedId: string; onSelect?: (game: ArcadeGame, button: HTMLButtonElement) => void;
+  onSortChange?: (sort: ShelfSort) => void; openId?: string; caseDialogId?: string;
+}) {
   const [sort, setSort] = useState<ShelfSort>("curated");
   const [opened, setOpened] = useState<string | null>(null);
   const openedPanel = useRef<HTMLElement>(null);
@@ -76,19 +83,19 @@ export function GameBoxShelf({ games, selectedId, onSelect }: { games: ArcadeGam
     }, pointer ? 320 : 0);
   }
 
-  const ordered = sort === "curated" ? games : [...games].sort((a, b) =>
-    (sort === "title" ? 1 : -1) * a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
-  );
+  const ordered = orderShelfGames(games, sort);
 
   return <>
     <div className={styles.shelfTools}><label>Sort games <select value={sort} onChange={event => {
       dismiss();
-      setSort(event.target.value as ShelfSort);
+      const next = event.target.value as ShelfSort;
+      setSort(next);
+      onSortChange?.(next);
     }}><option value="curated">Arcade order</option><option value="title">Title A–Z</option><option value="reverse">Title Z–A</option></select></label></div>
     {opened && ordered.find(game => game.id === opened) && <OpenCase key={opened} game={ordered.find(game => game.id === opened)!} panel={openedPanel} close={() => { setOpened(null); openedButton.current?.focus({ preventScroll: true }); }} />}
     <ul className={styles.physicalGrid}>
       {ordered.map(game => <li key={game.id}>
-        <ShelfCase game={game} selected={game.id === selectedId} expanded={onSelect ? selectedId === game.id : opened === game.id} controls={onSelect ? "goose-console-workbench" : undefined}
+        <ShelfCase game={game} selected={game.id === selectedId} expanded={onSelect ? (caseDialogId ? openId : selectedId) === game.id : opened === game.id} controls={caseDialogId ?? (onSelect ? "goose-console-workbench" : undefined)} dialog={!!caseDialogId}
           onPreview={(button, pointer) => { if (!opened) open(game, button, pointer); }}
           onDismiss={dismiss}
           onOpen={button => {
@@ -104,8 +111,8 @@ export function GameBoxShelf({ games, selectedId, onSelect }: { games: ArcadeGam
   </>;
 }
 
-function ShelfCase({ game, selected, expanded, controls, onOpen, onPreview, onDismiss }: {
-  game: ArcadeGame; selected: boolean; expanded: boolean; controls?: string;
+function ShelfCase({ game, selected, expanded, controls, dialog, onOpen, onPreview, onDismiss }: {
+  game: ArcadeGame; selected: boolean; expanded: boolean; controls?: string; dialog: boolean;
   onOpen: (button: HTMLButtonElement) => void;
   onPreview: (button: HTMLButtonElement, pointer: boolean) => void; onDismiss: () => void;
 }) {
@@ -119,7 +126,7 @@ function ShelfCase({ game, selected, expanded, controls, onOpen, onPreview, onDi
     // Instance geometry is attached to this keyed game card for its lifetime.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.id]);
-  return <button type="button" className={styles.physicalPick} ref={scene} aria-expanded={expanded} aria-controls={controls}
+  return <button type="button" className={styles.physicalPick} ref={scene} aria-expanded={expanded} aria-controls={controls} aria-haspopup={dialog ? "dialog" : undefined}
     aria-label={`Open ${game.title} box`} data-selected={selected}
     onPointerEnter={e => { if (e.pointerType === "mouse") onPreview(e.currentTarget, true); }}
     onPointerLeave={onDismiss} onBlur={onDismiss}
