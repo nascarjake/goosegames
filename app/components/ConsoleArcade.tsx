@@ -70,6 +70,7 @@ export function ConsoleArcade() {
   const [leaving, setLeaving] = useState(false);
   const [spreadFailed,setSpreadFailed] = useState(false);
   const sound = useRef<HTMLAudioElement | null>(null);
+  const initialLinkHandled = useRef(false);
 
   function caseSnap() {
     const audio = sound.current;
@@ -96,6 +97,20 @@ export function ConsoleArcade() {
   const neighbor = (dir: number) => ordered.length > 1 && index >= 0 ? ordered[(index + dir + ordered.length) % ordered.length] : undefined;
   const previous = neighbor(-1), next = neighbor(1);
   const play = choosePlay(loaded);
+
+  // Resolve on the client so the static export keeps working. Retry when the
+  // live catalog arrives, but consume the link once so dismissal stays dismissed.
+  useEffect(() => {
+    if (initialLinkHandled.current) return;
+    const slug = new URLSearchParams(window.location.search).get("game");
+    if (!slug) { initialLinkHandled.current = true; return; }
+    const game = games.find(entry => entry.id === slug);
+    if (!game) return;
+    initialLinkHandled.current = true;
+    origin.current = Array.from(document.querySelectorAll<HTMLButtonElement>("#collection button"))
+      .find(button => button.getAttribute("aria-label") === `Open ${game.title} box`) ?? null;
+    setCaseGame(game);
+  }, [games]);
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -130,6 +145,7 @@ export function ConsoleArcade() {
 
   function select(game: ArcadeGame, button: HTMLButtonElement) {
     if (busy.current) return;
+    initialLinkHandled.current = true;
     origin.current = button;
     pickRect.current=(button.querySelector("[data-box-front] img") ?? button.querySelector("[data-box-front]") ?? button).getBoundingClientRect();
     setArriving(motion());
