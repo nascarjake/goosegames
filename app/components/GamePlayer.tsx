@@ -17,7 +17,7 @@ function youtubeAutoplay(src: string) {
   return url.href;
 }
 
-export function GamePlayer({ game, refreshVideo = false, previewOnly = false }: { game: ArcadeGame; refreshVideo?: boolean; previewOnly?: boolean }) {
+export function GamePlayer({ game, refreshVideo = false, previewOnly = false, poster, portrait = false }: { game: ArcadeGame; refreshVideo?: boolean; previewOnly?: boolean; poster?: string; portrait?: boolean }) {
   const video = useGameVideo(game, refreshVideo);
   const [failedVideo, setFailedVideo] = useState<string>();
   const [playing, setPlaying] = useState(false);
@@ -73,7 +73,7 @@ export function GamePlayer({ game, refreshVideo = false, previewOnly = false }: 
   return <section className={styles.machine} aria-label={`${game.title} player`}>
     <div className={styles.rail}><span><i /> {playing ? "NOW PLAYING" : video ? "GAME TRAILER" : game.playUrl ? "READY PLAYER ONE" : "IN THE SHOWCASE"}</span><span>GOOSE GAMES</span></div>
     <div className={styles.screen} ref={screen}>
-      <div className={styles.viewport} data-media={video && !playing ? "trailer" : undefined}>
+      <div className={styles.viewport} data-media={video && !playing ? "trailer" : undefined} data-portrait={portrait && !playing ? "true" : undefined}>
         {playing && game.embedUrl ? <>
           <iframe ref={frame} title={`Play ${game.title}`} src={game.embedUrl} allow="autoplay; fullscreen; gamepad" allowFullScreen sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-downloads" referrerPolicy="strict-origin-when-cross-origin" onLoad={() => { setLoading(false); frame.current?.focus(); }} onError={() => { setLoading(false); setFailed(true); }} />
           {loading && <p className={styles.loading} role="status">Loading {game.title}…</p>}
@@ -85,7 +85,7 @@ export function GamePlayer({ game, refreshVideo = false, previewOnly = false }: 
               <a href={video.externalUrl} target="_blank" rel="noreferrer">Watch trailer in a new tab ↗</a>
             </div>
           ) : video.type === "mp4" ? (
-            <video key={video.src} src={video.src} controls autoPlay muted playsInline preload="metadata"
+            <video key={video.src} src={video.src} poster={poster} controls autoPlay muted playsInline preload="metadata"
               aria-label={`${game.title} trailer`} onError={() => setFailedVideo(video.src)} />
           ) : (
             <iframe title={`${game.title} trailer`} src={youtubeAutoplay(video.src)}
@@ -93,7 +93,7 @@ export function GamePlayer({ game, refreshVideo = false, previewOnly = false }: 
               referrerPolicy="strict-origin-when-cross-origin" />
           )
         ) : <div className={styles.poster}>
-          <Image src={game.screenshots[0]?.src ?? game.cover} alt="" fill sizes="(max-width: 900px) 100vw, 75vw" className={styles.backdrop} priority />
+          <Image src={poster || game.screenshots[0]?.src || game.cover} alt="" fill sizes="(max-width: 900px) 100vw, 75vw" className={styles.backdrop} unoptimized priority />
           <div><p>{game.genre}</p><h2>{game.title}</h2>{previewOnly ? <span className={styles.archive}>NO TRAILER YET</span> : game.embedUrl ? <button onClick={start}><span aria-hidden="true">▶</span> Play game</button> : game.playUrl ? <a href={game.playUrl} target="_blank" rel="noreferrer">Play game ↗</a> : <span className={styles.archive}>FROM THE ARCHIVE</span>}<small>{previewOnly ? null : game.embedUrl ? "Loads when you press play." : game.playUrl ? "Opens in a new tab." : game.id === "daho" ? "An idea worth keeping." : "Take a look inside the game."}</small></div>
         </div>}
       </div>

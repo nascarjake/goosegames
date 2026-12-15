@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { parsePageTheme } from "./game-page-theme";
 import type { ArcadeGame } from "../data/arcade";
 import { canonicalGames, withBoxArt } from "../data/box-art";
 
@@ -19,6 +20,7 @@ function normalizeGame(game: ArcadeGame): ArcadeGame {
   return {
     ...game,
     cover: resolveMediaUrl(game.cover),
+    pageTheme: parsePageTheme(game.pageTheme, catalogOrigin),
     screenshots: game.screenshots.map((screenshot) => ({
       ...screenshot,
       src: resolveMediaUrl(screenshot.src),

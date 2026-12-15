@@ -1,3 +1,4 @@
+import type { PageTheme } from "../lib/game-page-theme";
 import { arcadeEntries, withBoxArt } from "./box-art";
 import catalogExtras from "./catalog-extras.json";
 
@@ -8,6 +9,7 @@ export type ArcadeGame = {
   cover: string;
   boxArt?: { front?: string; spine?: string; back?: string; inside?: string; source?: string };
   cartridgeArt?: string;
+  pageTheme?: PageTheme;
   tagline: string;
   description: string;
   screenshots: { id?: string; src: string; alt: string }[];

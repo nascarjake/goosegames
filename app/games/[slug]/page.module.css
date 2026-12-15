@@ -26,3 +26,47 @@
 .boxAside .cardBody{padding:8px 9px 0}.boxAside .cardBody dl{margin:0}
 .detailDescription .about{padding-top:18px}
 @media(max-width:850px){.showcase{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"rail" "media" "box" "details";gap:18px}.boxAside{display:block;width:min(100%,430px);justify-self:center}.bigPlay{min-height:80px;gap:14px;font-size:38px}.boxAside .cardBody{padding-bottom:2px}}
+
+/* Game identity starts below the unmodified Goose Games masthead. */
+.themed{--game-font:Impact,"Arial Narrow",sans-serif;--game-text:#fff8eb;--game-muted:#ded6c9;--game-link:#fff2c6;--game-frame:color-mix(in srgb,var(--game-accent) 30%,#332e33);--game-surface:linear-gradient(132deg,color-mix(in srgb,var(--game-background) 68%,#151216),#16141a);color:var(--game-text);background:radial-gradient(ellipse 115% 55% at 85% 0,color-mix(in srgb,var(--game-background) 85%,#100d12),transparent),#121015;border-top:1px solid var(--game-frame);border-bottom:1px solid var(--game-frame)}
+.themed[data-font="serif"]{--game-font:Georgia,"Palatino Linotype",serif}
+.themed[data-font="mono"]{--game-font:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.themed[data-font="sans"]{--game-font:system-ui,sans-serif}
+.themed .breadcrumb{color:var(--game-muted);padding-block:16px}
+.themed .breadcrumb a,.themed .story{color:var(--game-link)}
+.featureHero{position:relative;isolation:isolate;display:flex;align-items:end;overflow:hidden;min-height:clamp(200px,22vw,320px);margin-bottom:22px;border:1px solid var(--game-frame);border-radius:14px;background:var(--game-surface)}
+.heroArt{object-fit:cover;object-position:center 42%;z-index:-2}
+.featureHero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#100c13f5 0%,#100c13d9 32%,#100c131f 83%),linear-gradient(0deg,#100c13ca,transparent 50%);pointer-events:none}
+.heroCopy{padding:clamp(20px,3.2vw,48px);max-width:100%;width:min(100%,760px)}
+.featureLabel{display:flex;align-items:center;gap:12px;text-transform:uppercase;font:700 11px/1.4 var(--mono);letter-spacing:.13em;color:#fff0c6;margin:0 0 12px}
+.featureLabel img{object-fit:contain}
+.featureHero h1{font:900 clamp(40px,5vw,78px)/.98 var(--game-font);letter-spacing:-.033em;margin:0;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 3px 16px #0008}
+.featureMark{display:block;object-fit:contain;object-position:left center;width:min(100%,510px);height:clamp(80px,10vw,126px);filter:drop-shadow(0 4px 12px #000c)}
+.featureTagline{color:#fff8ed;font:500 clamp(14px,1.4vw,19px)/1.45 system-ui,sans-serif;margin:10px 0 0;text-shadow:0 1px 7px #000}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.themed .bigPlay{color:var(--game-accent-text);background:var(--game-accent);border-color:color-mix(in srgb,var(--game-accent-text) 25%,var(--game-accent));box-shadow:0 7px 0 #09070a80;font-family:var(--game-font);font-size:clamp(25px,2.7vw,40px)}
+.themed .bigPlay:hover{filter:saturate(1.25);transform:translateY(-1px)}
+.themed .bigPlay:focus-visible,.clips button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.themed .bigPlay small,.themed .launchArrow{color:inherit}
+.themed .playGlyph{background:var(--game-accent-text);color:var(--game-accent)}
+.themed .gameCard{background:var(--game-surface);border-color:var(--game-frame)}
+.avatar{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--game-muted);font:700 11px var(--mono)}
+.avatar img{object-fit:cover;border-radius:50%;border:1px solid var(--game-frame)}
+.themed .about h2,.themed .more h2,.clips h2{font-family:var(--game-font)}
+.themed .about>p:not(:first-child),.themed .about .featureList li,.themed .moreGrid small{color:var(--game-muted)}
+.themed .about .featureList h3,.themed .eyebrow,.themed :global(.eyebrow){color:var(--game-link)}
+.themed .controlNote,.themed .more,.themed .moreGrid>a{border-color:var(--game-frame)}
+.themed .moreGrid>a{background:var(--game-surface)}
+.clips{margin-top:22px}
+.clipHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.clipHeader h2{font-size:22px;margin:0}
+.clips ul{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,155px);gap:10px;overflow:auto;padding:4px;margin:0;scroll-snap-type:x proximity}
+.clips li{scroll-snap-align:start}
+.clips button{background:#1a1720;border:1px solid var(--game-frame);border-radius:6px;color:#fff8ed;padding:8px;cursor:pointer}
+.clips li button{width:100%;min-height:50px;text-align:left}
+.clips button[aria-pressed="true"]{border-color:var(--game-accent)}
+.clips img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:3px;margin-bottom:5px}
+.clips small{display:block;color:var(--game-muted);font:10px var(--mono);margin-top:3px}
+@media(max-width:600px){.featureHero{min-height:190px;margin-bottom:14px}.featureHero::after{background:linear-gradient(90deg,#100c13e8,#100c1352),linear-gradient(0deg,#100c13bf,transparent)}.featureHero h1{font-size:clamp(32px,9vw,46px)}.featureMark{height:76px}.featureTagline{max-width:30ch}.themed .bigPlay{min-height:67px;font-size:30px}.themed .breadcrumb{padding-block:12px}.clips ul{grid-auto-columns:136px}}
+
+.themed .bigPlay>span:nth-child(2){white-space:nowrap}
+@media(min-width:851px){.themed .bigPlay{font-size:clamp(25px,2.4vw,35px)}}

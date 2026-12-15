@@ -6,3 +6,11 @@
 .viewport[data-media="trailer"]{aspect-ratio:16/9}
 .viewport video{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;background:#060d17}
 .screen:fullscreen .viewport[data-media="trailer"]{aspect-ratio:auto}
+
+.viewport[data-portrait="true"]{max-height:72svh;aspect-ratio:9/16;margin-inline:auto}
+.screen:fullscreen .viewport[data-portrait="true"]{max-height:none;aspect-ratio:auto;width:100%}
+.machine{background:var(--game-surface,linear-gradient(110deg,#4f6479,#18293b));border-color:var(--game-frame,#7d909f)}
+.rail i{background:var(--game-accent,#ffdf65)}
+.footnote a{color:var(--game-link,#ffe365)}
+.gallery h2{font-family:var(--game-font,Impact,"Arial Narrow",sans-serif)}
+.gallery figcaption{color:var(--game-muted,#586572)}
