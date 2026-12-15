@@ -7,7 +7,7 @@ const server=createServer((req,res)=>{
  let f=path.resolve(root,"."+url.pathname);
  if(f.startsWith(root+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isDirectory()||f===root)f=path.join(f,"index.html");
  if(!f.startsWith(root+path.sep)||!fs.existsSync(f)){res.statusCode=404;res.end();return;}
- const types={".js":"text/javascript",".css":"text/css",".html":"text/html",".webp":"image/webp",".woff2":"font/woff2",".txt":"text/plain",".mp4":"video/mp4",".svg":"image/svg+xml"};
+ const types={".js":"text/javascript",".css":"text/css",".html":"text/html",".webp":"image/webp",".woff2":"font/woff2",".txt":"text/plain",".wav":"audio/wav",".mp4":"video/mp4",".svg":"image/svg+xml"};
  res.setHeader("content-type",types[path.extname(f)]||"application/octet-stream");res.end(fs.readFileSync(f));
 });
 const destination="https://www.spawn.co/@theflying314/core-breach";
@@ -31,6 +31,7 @@ async function hydrate(p,base){
  try{
   const desktop=await browser.newPage({viewport:{width:1365,height:920},deviceScaleFactor:1});
   desktop.on("pageerror",e=>errors.push(e.message));
+  await desktop.addInitScript(()=>document.addEventListener("playing",e=>{if(e.target instanceof HTMLAudioElement&&e.target.src.endsWith("/audio/case-open.wav")) window.caseAudioPlayed=(window.caseAudioPlayed||0)+1;},true));
   await hydrate(desktop,base);
   await desktop.locator('[data-renderer="webgl"]').waitFor();
   const first=desktop.getByRole("button",{name:"Open Core Breach box"});
@@ -49,6 +50,16 @@ async function hydrate(p,base){
   assert.equal(await desktop.evaluate(()=>scrollY),before,"opening a case keeps the shelf in place");
   await modal.getByLabel("Core Breach trailer").waitFor();
   assert.equal(await modal.locator("video").count(),1);
+  await desktop.waitForFunction(()=>window.caseAudioPlayed>=1);
+  const lid=modal.locator('[class*="hingeLid"]');
+  const keyframes=await lid.evaluate(el=>el.getAnimations()[0]?.effect.getKeyframes().map(k=>k.transform));
+  assert.ok(keyframes?.includes("rotateY(179deg)")&&keyframes.includes("rotateY(0deg)"),"front lid swings open");
+  assert.ok(await modal.locator('[class*="sleevePaper"]').getByText("Brought to you by the Goose Games arcade.").isVisible(),"notes are inside the case");
+  assert.ok(await modal.locator('[class*="tray"]').getByRole("button",{name:"Insert cartridge"}).isVisible(),"action is inside the tray");
+  assert.equal(await modal.locator('[class*="casePanel"]').evaluate(el=>getComputedStyle(el).backgroundColor),"rgba(0, 0, 0, 0)");
+  const film=await modal.locator("video").boundingBox(), opened=await modal.locator('[aria-label$="opened game case"]').boundingBox();
+  assert.ok(film.width>opened.width,"trailer gets most of the available width");
+  assert.ok(await modal.getByRole("heading",{name:"Core Breach"}).evaluate(el=>el.getBoundingClientRect().width<=1),"title is accessible but not displayed above the trailer");
   await modal.getByRole("button",{name:/Next: Reversi Retreat/}).click();
   await modal.getByRole("heading",{name:"Reversi Retreat"}).waitFor();
   assert.equal(await modal.getByLabel("Core Breach trailer").count(),0,"browsing removes the old trailer");
@@ -69,7 +80,7 @@ async function hydrate(p,base){
   await insert.click();
   assert.equal(await desktop.evaluate(()=>scrollY),0,"insert snaps to top immediately");
   await desktop.locator("dialog[data-leaving=true]").waitFor();
-  await desktop.locator('dialog [aria-hidden=true]').filter({hasText:"GG/01 · GAME PAK"}).last().waitFor();
+  await desktop.locator('dialog [class*="flyer"]').waitFor();
   await desktop.getByText("READING CARTRIDGE").waitFor();
   const play=desktop.getByRole("link",{name:"Play Core Breach in a new tab"});
   await play.waitFor();
@@ -101,6 +112,7 @@ async function hydrate(p,base){
   await phoneCase.waitFor();
   assert.equal(await phoneCase.evaluate(e=>e.scrollTop),0,"mobile case opens at the top");
   assert.ok(await phoneCase.evaluate(e=>e.scrollWidth<=innerWidth+1),"mobile case must fit viewport");
+  assert.deepEqual(await phoneCase.locator('[class*="hingeLid"]').evaluate(el=>el.getAnimations().length),0);
   await snap(phone,"Goose Console - Phone Case.png");
   await phone.getByRole("button",{name:"Insert cartridge"}).tap();
   await phone.getByRole("link",{name:"Play Core Breach in a new tab"}).waitFor();

@@ -28,7 +28,7 @@ function CaseTrailer({game, leaving}: {game: ArcadeGame; leaving: boolean}) {
       <video src={video.src} poster={still} aria-label={game.title + " trailer"} muted autoPlay playsInline controls preload="metadata" onError={() => setFailed(true)}/> :
       !leaving && video?.type === "youtube" && !video.embedNotice ?
         <iframe title={game.title + " trailer"} src={video.src} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/> :
-        still && <Image src={still} alt="" fill sizes="(max-width: 760px) 93vw, 470px" unoptimized />}
+        still && <Image src={still} alt="" fill sizes="(max-width: 760px) 93vw, 740px" unoptimized />}
     {!leaving && video && (video.embedNotice || failed) && <a href={video.externalUrl} target="_blank" rel="noopener noreferrer" className={styles.trailerLink}>Open trailer ↗</a>}
   </div>;
 }
@@ -43,7 +43,10 @@ function Neighbor({game, side, onClick}: {game: ArcadeGame; side: "previous" | "
 
 function Cartridge({game}: {game: ArcadeGame}) {
   return <span className={styles.cartridge}>
-    <span className={styles.sticker}><Image src={game.boxArt?.front || game.cover} alt="" fill sizes="80px" unoptimized/><strong>{game.title}</strong><span>GG/01 · GAME PAK</span></span>
+    <span className={styles.sticker}>
+      <span className={styles.cartridgeArt}><Image src={game.boxArt?.front || game.cover} alt="" fill sizes="72px" unoptimized/></span>
+      <span className={styles.cartridgeType}><small>GOOSE GAMES / 01</small><strong>{game.title}</strong><small>GAME PAK</small></span>
+    </span>
   </span>;
 }
 
@@ -56,6 +59,14 @@ export function ConsoleArcade() {
   const [state, setState] = useState<DockState>("empty");
   const [leaving, setLeaving] = useState(false);
   const [spreadFailed,setSpreadFailed] = useState(false);
+  const sound = useRef<HTMLAudioElement | null>(null);
+
+  function caseSnap() {
+    const audio = sound.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    void audio.play().catch(() => {}); // Playback is optional if the browser blocks sound.
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const source = useRef<HTMLDivElement>(null);
@@ -88,12 +99,14 @@ export function ConsoleArcade() {
   function select(game: ArcadeGame, button: HTMLButtonElement) {
     if (busy.current) return;
     origin.current = button;
+    caseSnap();
     setSpreadFailed(false);
     setCaseGame(game);
   }
 
   function browse(to: ArcadeGame | undefined) {
-    if (busy.current || !to) return;
+    if (busy.current || !to || to.id === caseGame?.id) return;
+    caseSnap();
     setSpreadFailed(false);
     setCaseGame(to);
     requestAnimationFrame(() => {
@@ -197,6 +210,7 @@ export function ConsoleArcade() {
         <GameBoxShelf games={games} selectedId={caseGame?.id || loaded?.id || ""} onSelect={select} onSortChange={setSort} openId={caseGame?.id} caseDialogId="goose-case"/>
       </section>
 
+      <audio ref={sound} src="/audio/case-open.wav" preload="auto" hidden />
       <dialog ref={dialog} id="goose-case" className={styles.dialog} data-leaving={leaving} aria-labelledby="goose-case-title"
         onCancel={e => {e.preventDefault(); dismiss();}}
         onClick={e => {if (e.target === e.currentTarget) dismiss();}}
@@ -208,29 +222,35 @@ export function ConsoleArcade() {
           {previous && <Neighbor game={previous} side="previous" onClick={() => browse(previous)}/>}
           <article className={styles.casePanel} key={caseGame.id}>
             <header className={styles.caseTop}>
+              <h2 ref={heading} tabIndex={-1} className={styles.srOnly} id="goose-case-title">{caseGame.title}</h2>
               <p className={styles.kicker}><i/> GAME CASE {index >= 0 ? String(index+1).padStart(2,"0")+" / "+ordered.length : ""}</p>
-              <button onClick={dismiss} className={styles.secondary} type="button">Close case <span aria-hidden="true">×</span></button>
+              <button onClick={dismiss} className={styles.caseClose} type="button">Close case <span aria-hidden="true">×</span></button>
             </header>
             <div className={styles.caseGrid}>
-              <div>
-                <div className={styles.caseOpen} aria-label={caseGame.title + " opened game case"}>
-                  {caseGame.boxArt?.inside && !spreadFailed && <Image className={styles.spread} src={caseGame.boxArt.inside} alt="" fill sizes="(max-width: 760px) 90vw, 460px" unoptimized onError={() => setSpreadFailed(true)}/>}
-                  <div className={styles.leaf} data-inside={Boolean(caseGame.boxArt?.inside && !spreadFailed)}>
-                    {(!caseGame.boxArt?.inside || spreadFailed) && <Image src={caseGame.boxArt?.front || caseGame.cover} alt="" fill sizes="210px" unoptimized/>}
+              <div className={styles.caseOpen} aria-label={caseGame.title + " opened game case"}>
+                <div className={styles.hingeLid}>
+                  <div className={styles.closedFace} aria-hidden="true">
+                    <Image src={caseGame.boxArt?.front || caseGame.cover} alt="" fill sizes="300px" unoptimized/>
                   </div>
-                  <div className={styles.tray}>
-                    {choosePlay(caseGame) ? <div ref={source} className={styles.cartridgeSeat}><Cartridge game={caseGame}/></div> : <span className={styles.trayText}>PREVIEW ONLY</span>}
+                  <div className={styles.leaf}>
+                    {caseGame.boxArt?.inside && !spreadFailed && <div className={styles.sleeveArtwork} aria-hidden="true">
+                      <Image src={caseGame.boxArt.inside} alt="" fill sizes="500px" unoptimized onError={() => setSpreadFailed(true)}/>
+                    </div>}
+                    <div className={styles.sleevePaper}>
+                      <p className={styles.sleeveLabel}>GAME NOTES</p>
+                      <p className={styles.caseCopy} tabIndex={0}>{caseGame.description || caseGame.tagline}</p>
+                      <Link className={styles.sleeveLink} href={gamePageHref(caseGame.id)} prefetch={false}>Game page ↗</Link>
+                    </div>
                   </div>
                 </div>
-                {choosePlay(caseGame) && <button className={styles.primary + " " + styles.insert} type="button" onClick={insert} disabled={leaving}>Insert cartridge <span aria-hidden="true">↗</span></button>}
+                <div className={styles.tray}>
+                  <div className={styles.recess}>
+                    {choosePlay(caseGame) ? <div ref={source} className={styles.cartridgeSeat}><Cartridge game={caseGame}/></div> : <span className={styles.trayText}>PREVIEW ONLY</span>}
+                  </div>
+                  {choosePlay(caseGame) && <button className={styles.insert} type="button" onClick={insert} disabled={leaving}>Insert cartridge <span aria-hidden="true">↗</span></button>}
+                </div>
               </div>
-              <div className={styles.caseInfo}>
-                <p className={styles.kicker}>{caseGame.genre}</p>
-                <h2 ref={heading} tabIndex={-1} className={styles.gameTitle} id="goose-case-title">{caseGame.title}</h2>
-                <CaseTrailer game={caseGame} leaving={leaving}/>
-                <p className={styles.caseCopy}>{caseGame.description || caseGame.tagline}</p>
-                <Link className={styles.more} href={gamePageHref(caseGame.id)} prefetch={false}>Game page ↗</Link>
-              </div>
+              <CaseTrailer game={caseGame} leaving={leaving}/>
             </div>
           </article>
           {next && <Neighbor game={next} side="next" onClick={() => browse(next)}/>}
