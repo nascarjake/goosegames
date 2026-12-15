@@ -15,10 +15,11 @@ const depot=[
  ["core-breach","Core Breach",destination],["reversi-retreat","Reversi Retreat","https://www.spawn.co/@theflying314/reversi-retreat"],
  ["spawn-garage","Spawn Garage","https://www.spawn.co/@theflying314/spawn-garage"],["i-m-tired","I’m Tired","https://www.spawn.co/@theflying314/i-m-tired"],
  ["orbital-smash","Orbital Smash","https://orbitalsmash.com/"],["archive-example","Archive Example",null]
-].map(([id,title,playUrl])=>({id,title,genre:"Arcade",cover:"/arcade/box-art/"+(id==="archive-example"?"core-breach":id==="i-m-tired"?"im-tired":id)+"-front.webp",tagline:"An original Goose Games cartridge.",description:"Brought to you by the Goose Games arcade.",screenshots:[],availability:playUrl?"playable":"archive",...(id==="core-breach"?{video:{type:"mp4",src:"/arcade/videos/im-tired.mp4",externalUrl:"/arcade/videos/im-tired.mp4"}}:{}),playUrl}));
+].map(([id,title,playUrl])=>({id,title,genre:"Arcade",cover:"/arcade/box-art/"+(id==="archive-example"?"core-breach":id==="i-m-tired"?"im-tired":id)+"-front.webp",tagline:"An original Goose Games cartridge.",description:"Brought to you by the Goose Games arcade.",screenshots:id==="core-breach"?[{id:"box-inside-fixture",src:"/arcade/box-art/core-breach-back.webp",alt:"Test liner"}]:[],availability:playUrl?"playable":"archive",...(id==="core-breach"?{video:{type:"mp4",src:"/arcade/videos/im-tired.mp4",externalUrl:"/arcade/videos/im-tired.mp4"}}:{}),playUrl}));
 async function hydrate(p,base){
  await p.context().route("https://jakedoesdev.com/api/games",r=>r.fulfill({json:{games:depot},headers:{"access-control-allow-origin":"*"}}));
  await p.context().route("https://www.spawn.co/**",r=>r.fulfill({body:"Fixture game launch"}));
+ await p.context().route(url=>url.hostname==="www.spawn.co"&&url.pathname==="/api/og/box",r=>r.fulfill({path:path.join(root,"arcade/box-art/core-breach-front.webp"),contentType:"image/webp"}));
  await p.goto(base);
  await p.getByRole("button",{name:"Open Archive Example box"}).waitFor();
 }
@@ -47,6 +48,12 @@ async function hydrate(p,base){
   await first.press("Enter");
   const modal=desktop.getByRole("dialog");
   await modal.getByRole("heading",{name:"Core Breach"}).waitFor();
+  await modal.locator('[class*="caseLift"]').waitFor();
+  const liftFrames=await modal.locator('[class*="caseLift"]').evaluate(el=>el.getAnimations()[0]?.effect.getKeyframes().map(k=>k.transform));
+  assert.ok(liftFrames?.length===3&&liftFrames[0]!==liftFrames[2],"selected box flies from the shelf to the case");
+  await modal.locator('[class*="caseLift"]').waitFor({state:"detached"});
+  assert.equal(await modal.locator('[data-liner]').count(),2,"both halves preserve the supplied liner");
+  assert.match(await modal.locator('[class*="cartridgeSeat"] [class*="wideSticker"] img').getAttribute("src"),/api\/og\/box.*owner=theflying314.*game=core-breach/);
   assert.equal(await desktop.evaluate(()=>scrollY),before,"opening a case keeps the shelf in place");
   await modal.getByLabel("Core Breach trailer").waitFor();
   assert.equal(await modal.locator("video").count(),1);
@@ -76,6 +83,7 @@ async function hydrate(p,base){
   await desktop.keyboard.press("Escape");
   await modal.waitFor({state:"hidden"});
   await first.click();
+  await modal.locator('[class*="caseLift"]').waitFor({state:"detached"});
   const insert=modal.getByRole("button",{name:"Insert cartridge"});
   await insert.click();
   assert.equal(await desktop.evaluate(()=>scrollY),0,"insert snaps to top immediately");
@@ -112,6 +120,7 @@ async function hydrate(p,base){
   await phoneCase.waitFor();
   assert.equal(await phoneCase.evaluate(e=>e.scrollTop),0,"mobile case opens at the top");
   assert.ok(await phoneCase.evaluate(e=>e.scrollWidth<=innerWidth+1),"mobile case must fit viewport");
+  assert.equal(await phoneCase.locator('[class*="caseLift"]').count(),0);
   assert.deepEqual(await phoneCase.locator('[class*="hingeLid"]').evaluate(el=>el.getAnimations().length),0);
   await snap(phone,"Goose Console - Phone Case.png");
   await phone.getByRole("button",{name:"Insert cartridge"}).tap();
@@ -120,23 +129,23 @@ async function hydrate(p,base){
   assert.deepEqual(errors,[]);
   if(process.env.PROOF_CATALOG&&target){
    const catalog=JSON.parse(fs.readFileSync(process.env.PROOF_CATALOG,"utf8"));
-   const live=await browser.newPage({viewport:{width:1365,height:1024},deviceScaleFactor:1});
-   await live.route("https://jakedoesdev.com/api/games",r=>r.fulfill({json:catalog,headers:{"access-control-allow-origin":"*"}}));
-   await live.goto(base);
-   await live.locator('[data-renderer="webgl"]').waitFor();
-   const open=live.getByRole("button",{name:"Open Core Breach box"});
-   await open.locator("[data-box-front] img").evaluate(e=>e.decode());
-   await snap(live,"Goose Console - 01 Arcade.png");
-   await open.click();
-   await live.getByRole("dialog").getByRole("heading",{name:"Core Breach"}).waitFor();
-   await live.locator('[aria-label$="opened game case"] img').first().evaluate(e=>e.decode()).catch(()=>undefined);
-   await snap(live,"Goose Console - 02 Open Case.png");
-   await live.getByRole("button",{name:"Insert cartridge"}).click();
-   await live.getByRole("link",{name:"Play Core Breach in a new tab"}).waitFor();
-   await live.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
-   await live.waitForTimeout(150);
-   await snap(live,"Goose Console - 03 Inserted.png");
-   await live.close();
+   for(const small of [false,true]){
+    const live=await browser.newPage(small?{...devices["iPhone 13"],reducedMotion:"reduce",deviceScaleFactor:1}:{viewport:{width:1536,height:960},deviceScaleFactor:1});
+    await live.route("https://jakedoesdev.com/api/games",r=>r.fulfill({json:catalog,headers:{"access-control-allow-origin":"*"}}));
+    await live.goto(base);
+    const open=live.getByRole("button",{name:/^open want fries with that\?? box$/i});
+    if(small)await open.tap();else await open.click();
+    const d=live.getByRole("dialog");await d.locator("video").waitFor();
+    await d.locator('[class*="caseLift"]').waitFor({state:"detached"});
+    assert.match(await d.locator('[class*="caseCopy"]').innerText(),/Sunny/i);
+    const halves=await d.locator('[data-liner] img').evaluateAll(async es=>Promise.all(es.map(async e=>{await e.decode();return e.currentSrc;})));
+    assert.equal(halves.length,2);assert.equal(halves[0],halves[1]);assert.match(halves[0],/inside-spread/);
+    const art=await d.locator('[class*="cartridgeSeat"] [class*="wideSticker"] img').evaluate(async im=>{await im.decode();return [im.currentSrc,im.naturalWidth,im.naturalHeight];});
+    assert.match(art[0],/\/api\/og\/box/);assert.deepEqual(art.slice(1),[1200,630]);
+    await d.locator("video").evaluate(v=>new Promise(resolve=>{if(v.readyState>2)resolve();else {v.addEventListener("loadeddata",resolve,{once:true});setTimeout(resolve,3600);}}));
+    await snap(live,small?"GooseGames - Spawn liner mobile.png":"GooseGames - Spawn liner desktop.png");
+    await live.close();
+   }
   }
   console.log("PASS: catalog fixture; WebGL; drag to flip; dimmed case; trailer; neighbors follow sort; click-away/Escape; preserves shelf scroll; insert snaps to top and flies to console; Play left and correct new tab; archive; mobile touch; reduced-motion WebGL fallback.");
  }finally{await browser.close();server.close();}

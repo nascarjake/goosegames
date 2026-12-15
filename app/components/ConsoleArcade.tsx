@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { arcadeGames, gamePageHref, type ArcadeGame } from "../data/arcade";
 import { useGameCatalog } from "../lib/game-catalog";
 import { GameBoxShelf, orderShelfGames, type ShelfSort } from "./GameBoxShelf";
@@ -42,12 +42,21 @@ function Neighbor({game, side, onClick}: {game: ArcadeGame; side: "previous" | "
 }
 
 function Cartridge({game}: {game: ArcadeGame}) {
+  const [failed, setFailed] = useState(false);
+  const art = failed ? undefined : game.cartridgeArt;
   return <span className={styles.cartridge}>
-    <span className={styles.sticker}>
-      <span className={styles.cartridgeArt}><Image src={game.boxArt?.front || game.cover} alt="" fill sizes="72px" unoptimized/></span>
-      <span className={styles.cartridgeType}><small>GOOSE GAMES / 01</small><strong>{game.title}</strong><small>GAME PAK</small></span>
-    </span>
+    {art ? <span className={styles.wideSticker}><Image src={art} alt="" fill sizes="200px" unoptimized onError={() => setFailed(true)}/></span> :
+      <span className={styles.sticker}>
+        <span className={styles.cartridgeArt}><Image src={game.boxArt?.front || game.cover} alt="" fill sizes="72px" unoptimized/></span>
+        <span className={styles.cartridgeType}><small>GOOSE GAMES / 01</small><strong>{game.title}</strong><small>GAME PAK</small></span>
+      </span>}
   </span>;
+}
+
+function Liner({url, side, onError}: {url?: string; side: "left" | "right"; onError: () => void}) {
+  return url ? <div className={styles.sleeveArtwork} data-liner={side} aria-hidden="true">
+    <Image src={url} alt="" fill sizes="(max-width: 760px) 100vw, 600px" unoptimized onError={onError}/>
+  </div> : null;
 }
 
 export function ConsoleArcade() {
@@ -57,6 +66,7 @@ export function ConsoleArcade() {
   const [caseGame, setCaseGame] = useState<ArcadeGame | null>(null);
   const [loaded, setLoaded] = useState<ArcadeGame | null>(null);
   const [state, setState] = useState<DockState>("empty");
+  const [arriving, setArriving] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [spreadFailed,setSpreadFailed] = useState(false);
   const sound = useRef<HTMLAudioElement | null>(null);
@@ -69,6 +79,10 @@ export function ConsoleArcade() {
   }
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const caseCover = useRef<HTMLDivElement>(null);
+  const lift = useRef<HTMLDivElement>(null);
+  const pickRect = useRef<DOMRect | null>(null);
+  const liftAnimation = useRef<Animation | null>(null);
   const source = useRef<HTMLDivElement>(null);
   const flyer = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLDivElement>(null);
@@ -83,7 +97,7 @@ export function ConsoleArcade() {
   const previous = neighbor(-1), next = neighbor(1);
   const play = choosePlay(loaded);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (isOpen && element && !element.open) {
       element.showModal();
@@ -91,6 +105,24 @@ export function ConsoleArcade() {
       element.scrollTop = 0;
     } else if (!isOpen && element?.open) element.close();
   }, [isOpen]);
+  useLayoutEffect(() => {
+    if (!arriving || !isOpen) return;
+    const from = pickRect.current, to = caseCover.current?.getBoundingClientRect(), element = lift.current;
+    if (!from || !to || !element || !from.width || !from.height || !to.width || !to.height) {
+      setArriving(false);
+      return;
+    }
+    Object.assign(element.style,{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",visibility:"visible"});
+    const x=from.left-to.left, y=from.top-to.top, sx=from.width/to.width, sy=from.height/to.height;
+    const a=element.animate([
+      {transform:`translate3d(${x}px,${y}px,0) scale(${sx},${sy})`,filter:"brightness(.93)",offset:0},
+      {transform:`translate3d(${x*.88}px,${y*.88-18}px,0) scale(${sx*1.07},${sy*1.07}) rotate(-4deg)`,filter:"brightness(1.11)",offset:.18},
+      {transform:"translate3d(0,0,0) scale(1)",filter:"brightness(1)",offset:1}
+    ],{duration:420,easing:"cubic-bezier(.2,.65,.25,1)",fill:"forwards"});
+    liftAnimation.current=a;
+    a.finished.then(()=>setArriving(false),()=>undefined);
+    return ()=>a.cancel();
+  }, [arriving,isOpen]);
   useEffect(() => () => {
     flight.current?.cancel();
     if (timer.current) clearTimeout(timer.current);
@@ -99,13 +131,15 @@ export function ConsoleArcade() {
   function select(game: ArcadeGame, button: HTMLButtonElement) {
     if (busy.current) return;
     origin.current = button;
+    pickRect.current=(button.querySelector("[data-box-front] img") ?? button.querySelector("[data-box-front]") ?? button).getBoundingClientRect();
+    setArriving(motion());
     caseSnap();
     setSpreadFailed(false);
     setCaseGame(game);
   }
 
   function browse(to: ArcadeGame | undefined) {
-    if (busy.current || !to || to.id === caseGame?.id) return;
+    if (busy.current || arriving || !to || to.id === caseGame?.id) return;
     caseSnap();
     setSpreadFailed(false);
     setCaseGame(to);
@@ -117,13 +151,15 @@ export function ConsoleArcade() {
 
   function dismiss() {
     if (busy.current) return;
+    liftAnimation.current?.cancel();
+    setArriving(false);
     dialog.current?.close();
     setCaseGame(null);
     origin.current?.focus({preventScroll:true});
   }
 
   function insert() {
-    if (busy.current || !caseGame || !choosePlay(caseGame)) return;
+    if (busy.current || arriving || !caseGame || !choosePlay(caseGame)) return;
     busy.current = true;
     setLoaded(caseGame);
     const from = source.current?.getBoundingClientRect();
@@ -197,7 +233,7 @@ export function ConsoleArcade() {
           <div ref={deck} className={styles.hardware}>
             <p className={styles.model}>GG/01 <span>HOME ARCADE SYSTEM</span></p>
             <span className={styles.hardwareNo} aria-hidden="true">01<br/>/ AC</span>
-            <ConsoleCanvas state={state === "held" ? "empty" : state} title={loaded?.title} cover={loaded?.boxArt?.front || loaded?.cover}/>
+            <ConsoleCanvas state={state === "held" ? "empty" : state} title={loaded?.title} cover={loaded?.cartridgeArt || loaded?.boxArt?.front || loaded?.cover} fallbackCover={loaded?.screenshots.find(image=>image.id?.startsWith("box-banner-"))?.src || loaded?.boxArt?.front || loaded?.cover}/>
             <div className={styles.screen} role="status"><i/><span>{state === "ready" ? "CARTRIDGE READY" : state === "inserting" ? "READING CARTRIDGE" : "SLOT EMPTY"}</span><span className={styles.screenTitle}>{loaded?.title || "Standby"}</span></div>
           </div>
           <div className={styles.displayControls}><ol className={styles.steps} aria-label="Console steps">
@@ -211,14 +247,14 @@ export function ConsoleArcade() {
       </section>
 
       <audio ref={sound} src="/audio/case-open.wav" preload="auto" hidden />
-      <dialog ref={dialog} id="goose-case" className={styles.dialog} data-leaving={leaving} aria-labelledby="goose-case-title"
+      <dialog ref={dialog} id="goose-case" className={styles.dialog} data-leaving={leaving} data-arriving={arriving} aria-labelledby="goose-case-title"
         onCancel={e => {e.preventDefault(); dismiss();}}
         onClick={e => {if (e.target === e.currentTarget) dismiss();}}
         onKeyDown={e => {
           if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || (e.target instanceof Element && e.target.closest("video,iframe"))) return;
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {e.preventDefault(); browse(e.key === "ArrowLeft" ? previous : next);}
         }}>
-        {caseGame && <div className={styles.caseScene}>
+        {caseGame && <div className={styles.caseScene} data-open-game={caseGame.id}>
           {previous && <Neighbor game={previous} side="previous" onClick={() => browse(previous)}/>}
           <article className={styles.casePanel} key={caseGame.id}>
             <header className={styles.caseTop}>
@@ -228,14 +264,13 @@ export function ConsoleArcade() {
             </header>
             <div className={styles.caseGrid}>
               <div className={styles.caseOpen} aria-label={caseGame.title + " opened game case"}>
+                <div ref={caseCover} className={styles.landingFace} aria-hidden="true"/>
                 <div className={styles.hingeLid}>
                   <div className={styles.closedFace} aria-hidden="true">
                     <Image src={caseGame.boxArt?.front || caseGame.cover} alt="" fill sizes="300px" unoptimized/>
                   </div>
                   <div className={styles.leaf}>
-                    {caseGame.boxArt?.inside && !spreadFailed && <div className={styles.sleeveArtwork} aria-hidden="true">
-                      <Image src={caseGame.boxArt.inside} alt="" fill sizes="500px" unoptimized onError={() => setSpreadFailed(true)}/>
-                    </div>}
+                    <Liner side="left" url={spreadFailed ? undefined : caseGame.boxArt?.inside} onError={() => setSpreadFailed(true)} />
                     <div className={styles.sleevePaper}>
                       <p className={styles.sleeveLabel}>GAME NOTES</p>
                       <p className={styles.caseCopy} tabIndex={0}>{caseGame.description || caseGame.tagline}</p>
@@ -244,6 +279,7 @@ export function ConsoleArcade() {
                   </div>
                 </div>
                 <div className={styles.tray}>
+                  <Liner side="right" url={spreadFailed ? undefined : caseGame.boxArt?.inside} onError={() => setSpreadFailed(true)} />
                   <div className={styles.recess}>
                     {choosePlay(caseGame) ? <div ref={source} className={styles.cartridgeSeat}><Cartridge game={caseGame}/></div> : <span className={styles.trayText}>PREVIEW ONLY</span>}
                   </div>
@@ -255,7 +291,11 @@ export function ConsoleArcade() {
           </article>
           {next && <Neighbor game={next} side="next" onClick={() => browse(next)}/>}
         </div>}
-        {caseGame && <div ref={flyer} className={styles.flyer} aria-hidden="true"><Cartridge game={caseGame}/></div>}
+        {caseGame && <div ref={flyer} className={styles.flyer} aria-hidden="true"><Cartridge key={caseGame.id} game={caseGame}/></div>}
+
+        {caseGame && arriving && <div ref={lift} className={styles.caseLift} aria-hidden="true">
+          <Image src={caseGame.boxArt?.front || caseGame.cover} alt="" fill sizes="350px" preload unoptimized/>
+        </div>}
       </dialog>
     </div>
   </WorkbenchShell>;

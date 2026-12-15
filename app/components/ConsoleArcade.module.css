@@ -113,3 +113,32 @@
  .nowPlaying .primary{min-height:54px}
 }
 @media(prefers-reduced-motion:reduce){.dialog::backdrop,.hingeLid,.dialog[data-leaving=true] .casePanel,.dialog[data-leaving=true] .neighbor,.dialog[data-leaving=true]::backdrop{animation:none}.neighbor{transition:none}}
+
+/* The liner is one continuous printed spread. Each leaf crops its own half. */
+.landingFace{position:absolute;inset:0 0 0 calc(50% + 2.5px);pointer-events:none}
+.caseLift{position:fixed;visibility:hidden;z-index:5;pointer-events:none;transform-origin:0 0;overflow:hidden;background:#252627;border:2px solid #8e9192;border-radius:5px 13px 13px 5px;box-shadow:0 15px 26px #0009}
+.caseLift img{object-fit:cover;object-position:center}
+.dialog[data-arriving=true] .caseOpen{visibility:hidden}
+.dialog[data-arriving=true] .hingeLid,.dialog[data-arriving=true] .mediaFrame,
+.dialog[data-arriving=true] .caseTop,.dialog[data-arriving=true] .neighbor{animation-play-state:paused}
+.dialog[data-leaving=false] .mediaFrame,.caseTop,.dialog[data-leaving=false] .neighbor{animation:caseInterface .34s .19s ease-out both}
+.dialog[data-arriving=true] .mediaFrame,.dialog[data-arriving=true] .caseTop,.dialog[data-arriving=true] .neighbor{pointer-events:none}
+@keyframes caseInterface{from{opacity:0}to{opacity:1}}
+.collection :global(button[aria-expanded=true] [data-box-front]){opacity:.25}
+.leaf,.tray{isolation:isolate;background:#27282b}
+.tray{overflow:hidden;gap:5px;grid-template-rows:minmax(0,1fr) auto}
+.tray::before{display:none}
+.leaf::after{content:"";position:absolute;top:12%;bottom:12%;right:0;width:4px;background:repeating-linear-gradient(#9b9e9f 0 11%,#1d2021 11% 24%);opacity:.75;pointer-events:none}
+.sleeveArtwork{inset:4px;z-index:-1;border-radius:7px;pointer-events:none}
+.sleeveArtwork img{object-fit:fill;left:0!important;right:auto!important}
+.sleeveArtwork[data-liner=right] img{left:auto!important;right:0!important}
+.sleevePaper{position:absolute;bottom:clamp(8px,1.15vw,18px);left:clamp(8px,1.15vw,18px);right:clamp(8px,1.15vw,18px);width:auto;max-height:75%;padding:clamp(8px,1.23vw,16px);background:rgb(7 10 14 /.68);color:#fff;border:1px solid #ffffff3f;border-radius:5px;box-shadow:0 4px 12px #0005}
+.sleeveLabel{border-color:#fff5;color:#f2eee0;margin-bottom:5px;padding-bottom:6px}
+.sleeveLink{color:#fff4d5}
+.recess{background:none;border:0;box-shadow:none;padding:6px 3px}
+.recess::before,.recess::after{display:none}
+.cartridgeSeat{width:min(95%,232px);aspect-ratio:1.54}
+.wideSticker{position:relative;overflow:hidden;min-height:0;background:#121720;border:1px solid #c3c7c670;border-radius:5px;box-shadow:0 1px 4px #0008}
+.wideSticker img{object-fit:contain}
+.insert{justify-self:center;width:auto;max-width:100%;padding-inline:10px;box-shadow:0 2px #845330,0 4px 12px #0009}
+@media(prefers-reduced-motion:reduce){.dialog[data-leaving=false] .mediaFrame,.caseTop,.dialog[data-leaving=false] .neighbor{animation:none}}

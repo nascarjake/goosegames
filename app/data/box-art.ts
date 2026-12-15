@@ -29,6 +29,18 @@ export function canonicalGames(games: ArcadeGame[]): ArcadeGame[] {
   return games.filter(game => !classic || !isOrbitalSpawn(game.playUrl));
 }
 
+function spawnShareImage(playUrl?: string): string | undefined {
+  if (!playUrl) return;
+  try {
+    const url = new URL(playUrl);
+    if (url.protocol !== "https:" || !["spawn.co", "www.spawn.co"].includes(url.hostname)) return;
+    const match = url.pathname.match(/^\/@([a-z0-9_-]+)\/([a-z0-9_-]+)(?:\/play)?\/?$/i);
+    if (!match) return;
+    const params = new URLSearchParams({ owner: match[1], game: match[2], pic: "face" });
+    return "https://www.spawn.co/api/og/box?" + params;
+  } catch { return; }
+}
+
 export function withBoxArt(entry: ArcadeGame, fromCatalog = false): ArcadeGame {
   const game = withOfficialTrailer(entry);
   const parts = data.boxes[game.id];
@@ -41,14 +53,17 @@ export function withBoxArt(entry: ArcadeGame, fromCatalog = false): ArcadeGame {
   const back = face("back") ?? href(parts?.back);
   const spine = face("spine") ?? href(parts?.spine);
   const inside = face("inside") ?? parts?.inside;
+  const share = media.find((image) => /^box-(?:share|social|preview)-/.test(image.id ?? ""))?.src;
+  const banner = media.find((image) => image.id?.startsWith("box-banner-"))?.src;
+  const cartridgeArt = share ?? spawnShareImage(game.playUrl) ?? banner;
   const cleaned = game.id === "orbital-smash" ? {
     ...game, playUrl: "https://orbitalsmash.com/", embedUrl: undefined, controlsHint: undefined,
     tagline: "One orbit. Two ways to play.",
     description: "Swing a chain through the swarm in the original Orbital Smash, or take the fight into V2 on Spawn. Choose an edition at OrbitalSmash.com.",
   } : game;
-  if (!parts && !back && !spine && !inside) return cleaned;
+  if (!parts && !back && !spine && !inside) return { ...cleaned, cartridgeArt };
   return {
-    ...cleaned, cover: front || cleaned.cover,
+    ...cleaned, cartridgeArt, cover: front || cleaned.cover,
     screenshots: fromCatalog ? media.filter((image) => !/^box-(?:back|spine|inside)-/.test(image.id ?? "")) : media,
     boxArt: { front, back, spine, inside, source: parts?.source ?? "goosegames" },
   };

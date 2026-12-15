@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import styles from "./ConsoleArcade.module.css";
 
 export type DockState = "empty"|"held"|"inserting"|"ready";
-type Load={state:DockState; title?:string; cover?:string};
+type Load={state:DockState; title?:string; cover?:string; fallbackCover?:string};
 type V=[number,number,number];
 type Part={offset:number;count:number;material:V;kind:number;cart?:boolean;power?:boolean};
 const norm=(v:V):V=>{const n=Math.hypot(...v)||1;return v.map(c=>c/n) as V;};
@@ -125,6 +125,14 @@ function renderConsole(canvas:HTMLCanvasElement, current:{current:Load}, reduced
   const gradient=pen.createLinearGradient(0,0,384,152);
   gradient.addColorStop(0,"#fe8553");gradient.addColorStop(1,"#a64727");
   pen.fillStyle=gradient;pen.fillRect(0,0,384,152);
+  if(image && image.naturalWidth / image.naturalHeight >= 1.45){
+   pen.fillStyle="#202326";pen.fillRect(0,0,384,152);
+   const scale=Math.min(372/image.naturalWidth,140/image.naturalHeight);
+   const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+   pen.drawImage(image,(384-w)/2,(152-h)/2,w,h);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,labelCanvas);
+   return;
+  }
   if(image){
    const a=Math.min(image.naturalWidth,Math.round(image.naturalHeight*1.03));
    const b=Math.min(image.naturalHeight,Math.round(image.naturalWidth/1.03));
@@ -144,14 +152,17 @@ function renderConsole(canvas:HTMLCanvasElement, current:{current:Load}, reduced
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,labelCanvas);
  }
  function syncLabel(item:Load){
-  const next=(item.title||"")+"|"+(item.cover||"");
+  const next=[item.title,item.cover,item.fallbackCover].join("|");
   if(next===labelKey)return;
   labelKey=next;labelPaint(item);
-  if(item.cover){
+  function loadArt(src?: string, fallback?: string){
+   if(!src)return;
    const candidate=new Image();candidate.crossOrigin="anonymous";candidate.referrerPolicy="no-referrer";
    candidate.onload=()=>{if(!disposed&&labelKey===next){labelPaint(item,candidate);request();}};
-   candidate.src=item.cover;
+   candidate.onerror=()=>{if(!disposed&&labelKey===next&&fallback!==src)loadArt(fallback);};
+   candidate.src=src;
   }
+  loadArt(item.cover,item.fallbackCover);
  }
  gl.enable(gl.DEPTH_TEST);
  let raf=0,turn=0,then=performance.now(),last:DockState=current.current.state;
@@ -192,10 +203,10 @@ function renderConsole(canvas:HTMLCanvasElement, current:{current:Load}, reduced
  return {request,dispose(){if(disposed)return;disposed=true;gl.deleteTexture(label);cancelAnimationFrame(raf);observer.disconnect();canvas.removeEventListener("pointermove",move);canvas.removeEventListener("pointerleave",reset);reduced.removeEventListener("change",reset);gl.deleteProgram(program);gl.deleteBuffer(buffer);}};
 }
 
-export function ConsoleCanvas({state,title,cover}:Load){
- const canvas=useRef<HTMLCanvasElement>(null),current=useRef({state,title,cover}),refresh=useRef<(()=>void)|null>(null);
+export function ConsoleCanvas({state,title,cover,fallbackCover}:Load){
+ const canvas=useRef<HTMLCanvasElement>(null),current=useRef({state,title,cover,fallbackCover}),refresh=useRef<(()=>void)|null>(null);
  const [available,setAvailable]=useState(false);
- useEffect(()=>{current.current={state,title,cover};refresh.current?.();},[state,title,cover]);
+ useEffect(()=>{current.current={state,title,cover,fallbackCover};refresh.current?.();},[state,title,cover,fallbackCover]);
  useEffect(()=>{
   const element=canvas.current;
   if(!element)return;
