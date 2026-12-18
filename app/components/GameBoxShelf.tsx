@@ -111,6 +111,16 @@ export function GameBoxShelf({ games, selectedId, onSelect, onSortChange, openId
   </>;
 }
 
+function BoxDragCue() {
+  return <span className={styles.boxDragCue} data-case-drag-cue aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" focusable="false">
+      <path d="M20 11a8 8 0 1 0-2.4 6" /><path d="M20 5v6h-6" />
+    </svg>
+    Click and drag
+  </span>;
+}
+
 function ShelfCase({ game, selected, expanded, controls, dialog, onOpen, onPreview, onDismiss }: {
   game: ArcadeGame; selected: boolean; expanded: boolean; controls?: string; dialog: boolean;
   onOpen: (button: HTMLButtonElement) => void;
@@ -133,6 +143,7 @@ function ShelfCase({ game, selected, expanded, controls, dialog, onOpen, onPrevi
     onFocus={e => { if (e.currentTarget.matches(":focus-visible")) onPreview(e.currentTarget, false); }}
     onKeyDown={e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); onDismiss(); if (!e.repeat) turn.current?.flip(); } }}
     onClick={e => { if (!turn.current?.shouldSuppressClick(e.nativeEvent)) onOpen(e.currentTarget); }}>
+    <BoxDragCue />
     <span ref={box} className={styles.physicalCase} aria-hidden="true">
       <span className={styles.physicalFront} data-box-front><Cover key={game.cover} game={game} sizes="200px" /></span>
       <span className={styles.physicalBack} data-box-back><span className={styles.fallback}>{game.title}</span><Panel src={game.boxArt?.back} className={styles.physicalBackArt} /></span>
@@ -204,6 +215,7 @@ export function GameBoxViewer({ game }: { game: ArcadeGame }) {
   }, [game.id]);
   return <div className={styles.inlineViewer}>
     <div className={styles.scene} ref={scene}>
+      <BoxDragCue />
       <div id={box} className={styles.case} ref={boxView}>
         <div className={styles.front} data-box-front aria-hidden={back}><Cover key={game.boxArt?.front || game.cover} game={{...game, cover: game.boxArt?.front || game.cover}} eager sizes="(max-width: 600px) 70vw, 265px" /></div>
         <span className={styles.boxSpine} aria-hidden="true">{game.title}<Panel key={game.boxArt?.spine} src={game.boxArt?.spine} className={styles.spineArt} /></span>

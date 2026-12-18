@@ -47,17 +47,6 @@
 .dragHint{margin:0 0 14px;text-align:center;font-size:.8rem;color:#b8c2d3}
 .inlineViewer .case{--box-height:min(45dvh,355px)}
 .inlineViewer .scene{padding-block:14px 12px}
-/* A single small hover cue. Keep the Y flip on --box-turn so dragging owns the face. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .inlineViewer .case:hover:not(:active):not([data-grabbing]) {
-    animation: coverShimmy .44s ease-in-out 1;
-  }
-  @keyframes coverShimmy {
-    0%, 100% { rotate: y 0deg; }
-    34% { rotate: y -6deg; }
-    67% { rotate: y 3deg; }
-  }
-}
 .inlineControls{display:grid;justify-items:center}
 .inlineControls button{font:inherit;font-weight:800;cursor:pointer;padding:9px 13px;background:#222d40;border:1px solid #8494aa;border-radius:7px;color:#f9fafc}
 .inlineControls button:focus-visible{outline:2px solid #ffe365;outline-offset:3px}
@@ -108,3 +97,26 @@
 .stageMedia video{width:100%;height:100%;object-fit:contain}.stagePreview p{font: .9rem/1.45 system-ui;margin:10px 0 14px}.stagePreview a{display:inline-block}
 @media(max-width:660px){.physicalGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.stageContent{grid-template-columns:1fr}.openCase{max-width:420px;width:100%;justify-self:center}}
 @media(prefers-reduced-motion:reduce){.physicalCase{transition:none}}
+
+
+/* Tilt a separate rotation layer; pointer-driven turns still own --box-turn. */
+.physicalPick,.inlineViewer .scene{position:relative}
+.boxDragCue{display:none;pointer-events:none;position:absolute;z-index:2;inset-inline-start:50%;inset-block-end:calc(100% + 2px);translate:-50% 0;align-items:center;gap:5px;padding:3px 7px;border:1px solid #70664d;border-radius:6px;background:#171e1d;color:#fff4dc;font:750 11px/1.15 system-ui;white-space:nowrap;box-shadow:0 3px 10px #0006}
+.boxDragCue svg{flex:none;color:#ffcf75}
+.inlineViewer .boxDragCue{inset-block-end:auto;inset-block-start:-9px}
+@media (hover:hover) and (pointer:fine) {
+  .physicalPick:hover{z-index:2}
+  .physicalPick:hover:not(:active):not(:has([data-grabbing])) > .boxDragCue,
+  .inlineViewer .scene:has(.case:hover:not(:active):not([data-grabbing])) > .boxDragCue{display:inline-flex}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .physicalPick:hover:not(:active) > .physicalCase:not([data-grabbing]),
+  .inlineViewer .case:hover:not(:active):not([data-grabbing]){animation:coverShimmy .46s ease-in-out 1}
+  .boxDragCue svg{animation:cueRotate .52s ease-out 1}
+  @keyframes coverShimmy {
+    0%,100%{rotate:y 0deg}
+    37%{rotate:y -7deg}
+    70%{rotate:y 3deg}
+  }
+  @keyframes cueRotate { from{rotate:-65deg} to{rotate:0deg} }
+}
