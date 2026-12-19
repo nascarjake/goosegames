@@ -70,3 +70,25 @@ intent is essential so catalog updates or ordinary browsing cannot trap visitors
 in a reopening case. A future richer share/navigation feature should define URL
 history and catalog readiness explicitly rather than turning this one-time effect
 into bidirectional routing.
+
+## Follow-up: case clicks and refresh
+
+User reported shelf clicks did not update the URL. Based on current published
+`1115de03efa572acf227d3e8d3b9e3fe5ba3d409`, branch `fix/case-url-sync` adds
+`history.replaceState` for shelf selection and neighbor browsing. Dismissal
+removes `game`; other query parameters and hashes remain. No history entry is
+added per preview. Insertion and launch behavior are unchanged.
+
+Production build, TypeScript, all 31 static pages and expanded headless Chrome
+proof passed. Actual reload tests verify shelf click -> correct URL -> same case,
+neighbor selection -> correct URL -> same neighbor, and dismissal -> no game
+parameter -> shelf after reload. `source=friend` and `#collection` are preserved.
+Earlier known/invalid/default links, trailer playback, focus, reopening and
+empty-console checks pass too. No dependencies added; main checkout untouched.
+
+The user explicitly approved publication of this correction after the initial
+automatic approval review blocked the commit/push. The fix is rebased onto
+`3d2a8b66472df0789367fdab2e607052a05b19e0`, preserving the newer shelf hover
+and drag cues. Rollback is to revert the follow-up commit. URL writes at deliberate
+selections complete the initial one-time read behavior without persisting console
+state. Deployment and live verification results are reported in the task thread.

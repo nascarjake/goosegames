@@ -19,6 +19,14 @@ function choosePlay(game: ArcadeGame | null | undefined) {
   } catch { return undefined; }
 }
 
+// Keep links copyable without adding a history entry for every case preview.
+function updateCaseUrl(game: ArcadeGame | null) {
+  const url = new URL(window.location.href);
+  if (game) url.searchParams.set("game", game.id);
+  else url.searchParams.delete("game");
+  window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+}
+
 function CaseTrailer({game, leaving}: {game: ArcadeGame; leaving: boolean}) {
   const [failed, setFailed] = useState(false);
   const video = game.video;
@@ -151,6 +159,7 @@ export function ConsoleArcade() {
     setArriving(motion());
     caseSnap();
     setSpreadFailed(false);
+    updateCaseUrl(game);
     setCaseGame(game);
   }
 
@@ -158,6 +167,7 @@ export function ConsoleArcade() {
     if (busy.current || arriving || !to || to.id === caseGame?.id) return;
     caseSnap();
     setSpreadFailed(false);
+    updateCaseUrl(to);
     setCaseGame(to);
     requestAnimationFrame(() => {
       if (dialog.current) dialog.current.scrollTop = 0;
@@ -170,6 +180,7 @@ export function ConsoleArcade() {
     liftAnimation.current?.cancel();
     setArriving(false);
     dialog.current?.close();
+    updateCaseUrl(null);
     setCaseGame(null);
     origin.current?.focus({preventScroll:true});
   }
