@@ -79,7 +79,7 @@ function GameFeature({game,games}: {game: Entry; games: Entry[]}) {
         <GameBoxViewer key={game.id} game={game} />
         {avatar && failedAvatar !== avatar && <div className={styles.avatar}><Image src={avatar} width={52} height={52} unoptimized alt="" onError={()=>setFailedAvatar(avatar)} /><span>From the game</span></div>}
         <div className={styles.cardBody}>
-          <dl><div><dt>Genre</dt><dd>{game.genre}</dd></div><div><dt>{development ? "Original creator" : "Creator"}</dt><dd>{creator.href ? <a href={creator.href} target="_blank" rel="noreferrer">{creator.label} ↗</a> : creator.label}</dd></div>{development && <div><dt>Development</dt><dd><a href="https://jakedoesdev.com" target="_blank" rel="noreferrer">Goose Games ↗</a><br />{development}</dd></div>}</dl>
+          <dl><div><dt>Genre</dt><dd>{game.genre}</dd></div><div><dt>{development ? "Co-developed by" : "Creator"}</dt><dd>{creator.href ? <a href={creator.href} target="_blank" rel="noreferrer">{creator.label} ↗</a> : creator.label}{development && <><br /><a href="https://jakedoesdev.com" target="_blank" rel="noreferrer">Goose Games ↗</a></>}</dd></div></dl>
           {game.caseStudy && <a className={styles.story} href={game.caseStudy} target="_blank" rel="noreferrer">Read the project story ↗</a>}
         </div>
       </aside>

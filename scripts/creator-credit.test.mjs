@@ -13,10 +13,10 @@ test('unknown or mismatched collaborator fails closed', () => {
   assert.deepEqual(gameCreator({description:'A collaboration with Jake Clark (Goose Games).'}),{label:'Unverified creator'});
 });
 
-test('preserves documented Goose Games development roles without changing original credit', () => {
-  assert.equal(gooseDevelopment({id:'mech-wreck-shift',...collaboration('longthunder','mech-wreck-shift')}),'Took over development');
-  assert.equal(gooseDevelopment({id:'spin-theory',...collaboration('neverever','spin-theory')}),'Substantial co-development');
-  assert.equal(gooseDevelopment({id:'spin-theory',...collaboration('other','spin-theory')}),undefined);
-  assert.equal(gooseDevelopment({id:'another-collab',...collaboration('longthunder','another-collab')}),undefined);
-  assert.equal(gooseDevelopment({id:'orbital-smash',description:'Owned game'}),undefined);
+test('identifies the two confirmed co-developed games without changing original credit', () => {
+  assert.equal(gooseDevelopment({id:'mech-wreck-shift',...collaboration('longthunder','mech-wreck-shift')}),true);
+  assert.equal(gooseDevelopment({id:'spin-theory',...collaboration('neverever','spin-theory')}),true);
+  assert.equal(gooseDevelopment({id:'spin-theory',...collaboration('other','spin-theory')}),false);
+  assert.equal(gooseDevelopment({id:'another-collab',...collaboration('longthunder','another-collab')}),false);
+  assert.equal(gooseDevelopment({id:'orbital-smash',description:'Owned game'}),false);
 });
