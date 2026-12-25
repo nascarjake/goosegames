@@ -15,3 +15,11 @@ export function gameCreator(game: { description: string; playUrl?: string }) {
   if (/A collaboration with Jake Clark \(Goose Games\)|Original creator:/i.test(game.description)) return { label: "Unverified creator" };
   return { label: "Goose Games", href: "https://jakedoesdev.com" };
 }
+
+// Confirmed development roles for the two collaborations. Do not infer other roles.
+export function gooseDevelopment(game: { id: string; description: string; playUrl?: string }) {
+  const creator = gameCreator(game);
+  if (game.id === "mech-wreck-shift" && creator.label.toLowerCase() === "@longthunder") return "Took over development";
+  if (game.id === "spin-theory" && creator.label.toLowerCase() === "@neverever") return "Substantial co-development";
+  return undefined;
+}

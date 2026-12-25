@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gameCreator } from '../app/lib/game-creator.ts';
+import { gameCreator, gooseDevelopment } from '../app/lib/game-creator.ts';
 const collaboration = (handle, slug) => ({ description: `Game description.\n\nA collaboration with Jake Clark (Goose Games). Original creator: @${handle}.`, playUrl: `https://www.spawn.co/@${handle}/${slug}` });
 test('correctly credits both published collaborator games', () => {
   for (const [handle, slug] of [['longthunder','mech-wreck-shift'],['neverever','spin-theory']]) {
@@ -11,4 +11,12 @@ test('keeps owned title byline unchanged', () => assert.deepEqual(gameCreator({d
 test('unknown or mismatched collaborator fails closed', () => {
   for (const playUrl of ['https://evil.example/@longthunder/mech-wreck-shift','https://www.spawn.co/@other/mech-wreck-shift','https://www.spawn.co/@longthunder/mech-wreck-shift/@other/mod','http://www.spawn.co/@longthunder/mech-wreck-shift','']) assert.deepEqual(gameCreator({...collaboration('longthunder','mech-wreck-shift'),playUrl}),{label:'Unverified creator'});
   assert.deepEqual(gameCreator({description:'A collaboration with Jake Clark (Goose Games).'}),{label:'Unverified creator'});
+});
+
+test('preserves documented Goose Games development roles without changing original credit', () => {
+  assert.equal(gooseDevelopment({id:'mech-wreck-shift',...collaboration('longthunder','mech-wreck-shift')}),'Took over development');
+  assert.equal(gooseDevelopment({id:'spin-theory',...collaboration('neverever','spin-theory')}),'Substantial co-development');
+  assert.equal(gooseDevelopment({id:'spin-theory',...collaboration('other','spin-theory')}),undefined);
+  assert.equal(gooseDevelopment({id:'another-collab',...collaboration('longthunder','another-collab')}),undefined);
+  assert.equal(gooseDevelopment({id:'orbital-smash',description:'Owned game'}),undefined);
 });
